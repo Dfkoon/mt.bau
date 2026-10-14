@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { collection, getDocs, query, orderBy } from 'firebase/firestore';
+import { collection, getDocs } from 'firebase/firestore';
 import { db } from '../config/firebase';
 import {
     findDonationsByPhone,
@@ -35,8 +35,7 @@ const MaterialStatusChecker = ({ isAr }) => {
         const bookingsFound = [];
 
         try {
-            const q = query(collection(db, 'materialDonations'), orderBy('createdAt', 'desc'));
-            const snapshot = await getDocs(q);
+            const snapshot = await getDocs(collection(db, 'materialDonations'));
 
             snapshot.forEach((docSnap) => {
                 const data = docSnap.data();
@@ -45,15 +44,20 @@ const MaterialStatusChecker = ({ isAr }) => {
                 const isDonor = matchesPhone(data.phoneNumber) ||
                     matchesPhone(data.confirmPhoneNumber) ||
                     matchesPhone(data.alternatePhone) ||
-                    matchesPhone(data.donorPhone);
+                    matchesPhone(data.donorPhone) ||
+                    matchesPhone(data.donor_phone);
 
                 // 1. إذا كان صاحب الطلب هو المتبرع
                 if (isDonor) {
-                    const rawMaterials = data.materials || (data.itemName ? [data.itemName] : (data.materialName ? [data.materialName] : []));
-                    const studentName = data.studentName || data.donorName || (isAr ? 'طالب متبرع' : 'Donor');
+                    const rawMaterials = Array.isArray(data.materials)
+                        ? data.materials
+                        : (Array.isArray(data.items)
+                            ? data.items
+                            : [data.itemName || data.materialName || data.material_name].filter(Boolean));
+                    const studentName = data.studentName || data.donorName || data.donor_name || (isAr ? 'طالب متبرع' : 'Donor');
 
                     if (rawMaterials.length > 0) {
-                        const matChips = rawMaterials.map(m => typeof m === 'object' ? (m.name || '') : m).filter(Boolean);
+                        const matChips = rawMaterials.map(m => typeof m === 'object' ? (m.name || m.materialName || m.material_name || '') : m).filter(Boolean);
                         let mainStatus = data.status || 'submitted';
                         const hasCancelled = rawMaterials.some(m => typeof m === 'object' && (m.bookingStatus === 'cancelled' || m.status === 'cancelled' || m.cancelledAt || m.status === 'rejected'));
                         const hasRejected = rawMaterials.some(m => typeof m === 'object' && (m.bookingStatus === 'rejected' || m.status === 'rejected'));
@@ -66,7 +70,7 @@ const MaterialStatusChecker = ({ isAr }) => {
                         donationsFound.push({
                             id: docSnap.id,
                             studentName: studentName,
-                            phoneNumber: data.phoneNumber || data.donorPhone || '',
+                            phoneNumber: data.phoneNumber || data.donorPhone || data.donor_phone || '',
                             materials: matChips,
                             status: mainStatus,
                             submittedAt: data.createdAt?.toDate?.()?.toISOString?.() || data.createdAt || new Date().toISOString()
@@ -75,7 +79,7 @@ const MaterialStatusChecker = ({ isAr }) => {
                 }
 
                 // 2. البحث عن حجوزات (سواء داخل مصفوفة materials أو على مستوى المستند)
-                const materialsList = data.materials || [];
+                const materialsList = Array.isArray(data.materials) ? data.materials : [];
                 materialsList.forEach((m, idx) => {
                     if (typeof m !== 'object' || !m) return;
                     const taker = m.takerInfo || {};

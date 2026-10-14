@@ -202,6 +202,71 @@ const parseExchangeSettings = (data) => {
     };
 };
 
+const getDonationTimestamp = (value) => {
+    if (value?.toDate) return value.toDate().getTime();
+    if (value instanceof Date) return value.getTime();
+    if (typeof value === 'number') return value;
+    return Date.parse(value || '') || 0;
+};
+
+const sortDonationsNewestFirst = (donations) => donations.sort(
+    (a, b) => getDonationTimestamp(b.createdAt) - getDonationTimestamp(a.createdAt)
+);
+
+const buildPublicMaterials = (donations) => donations
+    .filter(donation => !donation.deleted && !['deleted', 'cancelled'].includes(String(donation.status || '').toLowerCase()))
+    .flatMap(donation => {
+        const rawMaterials = Array.isArray(donation.materials)
+            ? donation.materials
+            : (Array.isArray(donation.items)
+                ? donation.items
+                : [donation.itemName || donation.materialName || donation.material_name].filter(Boolean));
+
+        return rawMaterials.flatMap((rawMaterial, index) => {
+            const material = rawMaterial && typeof rawMaterial === 'object'
+                ? { ...rawMaterial }
+                : { name: rawMaterial };
+            const materialName = material.name || material.materialName || material.material_name ||
+                donation.itemName || donation.materialName || donation.material_name;
+            if (!materialName) return [];
+
+            const donationStatus = String(donation.status || 'approved').trim().toLowerCase();
+            const sourceStatus = String(material.status || '').trim().toLowerCase();
+            const itemStatus = sourceStatus === 'available'
+                ? 'approved'
+                : (sourceStatus || (material.takerInfo || donation.bookerName || donation.booker_name
+                    ? 'reserved'
+                    : (donationStatus === 'available' ? 'approved' : donationStatus)));
+            const bookingStatus = String(material.bookingStatus || sourceStatus || donationStatus).toLowerCase();
+            const isCancelled = ['cancelled', 'rejected'].includes(bookingStatus) ||
+                Boolean(material.cancelledAt);
+            const isReserved = !isCancelled && (
+                ['reserved', 'completed'].includes(itemStatus) ||
+                donationStatus === 'reserved' ||
+                Boolean(material.takerInfo) ||
+                Boolean(donation.bookerName || donation.booker_name)
+            );
+
+            material.name = materialName;
+            material.status = itemStatus;
+
+            return [{
+                ...donation,
+                studentName: donation.studentName || donation.donorName || donation.donor_name || '',
+                phoneNumber: donation.phoneNumber || donation.donorPhone || donation.donor_phone || '',
+                donorName: donation.donorName || donation.donor_name || donation.studentName || '',
+                donorPhone: donation.donorPhone || donation.donor_phone || donation.phoneNumber || '',
+                materialItem: material,
+                originalIndex: index,
+                uniqueKey: `${donation.id}-${index}`,
+                materialName,
+                isReserved,
+                bookingStatus: material.bookingStatus || null,
+                cancelledAt: material.cancelledAt || null
+            }];
+        });
+    });
+
 const MaterialExchange = ({ isEmbedded = false }) => {
     const { language, t } = useLanguage();
     const isAr = language === 'ar';
@@ -1095,36 +1160,11 @@ const MaterialExchange = ({ isEmbedded = false }) => {
     const fetchDonations = async () => {
         setLoading(true);
         try {
-            const q = query(collection(db, 'materialDonations'), orderBy('createdAt', 'desc'));
-            const snapshot = await getDocs(q);
-            const donationsData = snapshot.docs
+            const snapshot = await getDocs(collection(db, 'materialDonations'));
+            const donationsData = sortDonationsNewestFirst(snapshot.docs
                 .map(d => ({ id: d.id, ...d.data() }))
-                .filter(donation => !donation.deleted && donation.status !== 'deleted' && donation.status !== 'cancelled');
-            const materialsList = donationsData.flatMap(donation => {
-                const materials = donation.materials || (donation.itemName ? [donation.itemName] : (donation.materialName ? [{ name: donation.materialName, status: donation.status, bookerName: donation.bookerName, bookerPhone: donation.bookerPhone }] : []));
-                return materials.filter(m => {
-                    const st = typeof m === 'object' && m !== null ? m.status : donation.status;
-                    return st !== 'deleted' && st !== 'cancelled';
-                }).map((m, idx) => {
-                    const materialObj = typeof m === 'object' && m !== null ? { ...m } : { name: m, status: donation.status };
-                    const itemStatus = materialObj.status || (materialObj.takerInfo || donation.bookerName ? 'reserved' : (donation.status || 'approved'));
-                    const bookingStatus = materialObj.bookingStatus || materialObj.status || donation.status;
-                    materialObj.status = itemStatus;
-                    const isCancelled = ['cancelled', 'rejected'].includes(String(bookingStatus).toLowerCase()) || ['cancelled', 'rejected'].includes(String(materialObj.bookingStatus || '').toLowerCase()) || Boolean(materialObj.cancelledAt);
-                    const isReserved = !isCancelled && (itemStatus === 'reserved' || itemStatus === 'completed' || donation.status === 'reserved' || (Boolean(materialObj.takerInfo) && !isCancelled) || Boolean(donation.bookerName));
-                    return {
-                        ...donation,
-                        materialItem: materialObj,
-                        originalIndex: idx,
-                        uniqueKey: `${donation.id}-${idx}`,
-                        materialName: materialObj.name || donation.materialName,
-                        isReserved: isReserved,
-                        bookingStatus: materialObj.bookingStatus || null,
-                        cancelledAt: materialObj.cancelledAt || null
-                    };
-                });
-            });
-            setAllMaterials(materialsList);
+            );
+            setAllMaterials(buildPublicMaterials(donationsData));
         } catch (error) {
             console.error('Error fetching donations:', error);
             if (error.code === 'permission-denied') {
@@ -1138,51 +1178,28 @@ const MaterialExchange = ({ isEmbedded = false }) => {
     };
 
     useEffect(() => {
-        const q = query(collection(db, 'materialDonations'), orderBy('createdAt', 'desc'));
-        const unsubscribe = onSnapshot(q, (snapshot) => {
-            const donationsData = snapshot.docs
+        const unsubscribe = onSnapshot(collection(db, 'materialDonations'), (snapshot) => {
+            const donationsData = sortDonationsNewestFirst(snapshot.docs
                 .map(d => ({ id: d.id, ...d.data() }))
-                .filter(donation => !donation.deleted && donation.status !== 'deleted' && donation.status !== 'cancelled');
-            const materialsList = donationsData.flatMap(donation => {
-                const materials = donation.materials || (donation.itemName ? [donation.itemName] : (donation.materialName ? [{ name: donation.materialName, status: donation.status, bookerName: donation.bookerName, bookerPhone: donation.bookerPhone }] : []));
-                return materials.filter(m => {
-                    const st = typeof m === 'object' && m !== null ? m.status : donation.status;
-                    return st !== 'deleted' && st !== 'cancelled';
-                }).map((m, idx) => {
-                    const materialObj = typeof m === 'object' && m !== null ? { ...m } : { name: m, status: donation.status };
-                    const itemStatus = materialObj.status || (materialObj.takerInfo || donation.bookerName ? 'reserved' : (donation.status || 'approved'));
-                    const bookingStatus = materialObj.bookingStatus || materialObj.status || donation.status;
-                    materialObj.status = itemStatus;
-                    const isCancelled = ['cancelled', 'rejected'].includes(String(bookingStatus).toLowerCase()) || ['cancelled', 'rejected'].includes(String(materialObj.bookingStatus || '').toLowerCase()) || Boolean(materialObj.cancelledAt);
-                    const isReserved = !isCancelled && (itemStatus === 'reserved' || itemStatus === 'completed' || donation.status === 'reserved' || (Boolean(materialObj.takerInfo) && !isCancelled) || Boolean(donation.bookerName));
-                    return {
-                        ...donation,
-                        materialItem: materialObj,
-                        originalIndex: idx,
-                        uniqueKey: `${donation.id}-${idx}`,
-                        materialName: materialObj.name || donation.materialName,
-                        isReserved,
-                        bookingStatus: materialObj.bookingStatus || null,
-                        cancelledAt: materialObj.cancelledAt || null
-                    };
-                });
-            });
-            setAllMaterials(materialsList);
+            );
+            setAllMaterials(buildPublicMaterials(donationsData));
+            if (loggedInUser) {
+                setAllDonations(donationsData.filter(donation => !donation.deleted));
+            }
         }, (error) => {
             console.error('Error listening for donations:', error);
         });
 
         return () => unsubscribe();
-    }, []);
+    }, [loggedInUser]);
 
     const fetchAllDonations = async () => {
         setDashboardLoading(true);
         try {
-            const q = query(collection(db, 'materialDonations'), orderBy('createdAt', 'desc'));
-            const snapshot = await getDocs(q);
-            setAllDonations(snapshot.docs
+            const snapshot = await getDocs(collection(db, 'materialDonations'));
+            setAllDonations(sortDonationsNewestFirst(snapshot.docs
                 .map(d => ({ id: d.id, ...d.data() }))
-                .filter(item => !item.deleted));
+                .filter(item => !item.deleted)));
         } catch (error) {
             console.error('Error fetching all donations:', error);
         } finally {
@@ -1712,7 +1729,11 @@ const MaterialExchange = ({ isEmbedded = false }) => {
                 const donationDoc = await transaction.get(donationRef);
                 if (!donationDoc.exists()) throw new Error('Document does not exist!');
                 const currentData = donationDoc.data();
-                const materials = currentData.materials || [];
+                const materials = Array.isArray(currentData.materials)
+                    ? currentData.materials
+                    : (Array.isArray(currentData.items)
+                        ? currentData.items
+                        : [currentData.itemName || currentData.materialName || currentData.material_name].filter(Boolean));
                 const updatedMaterials = [...materials];
                 const materialToUpdate = updatedMaterials[selectedMaterial.originalIndex];
                 if (!materialToUpdate) throw new Error('Material not found in donation record.');
