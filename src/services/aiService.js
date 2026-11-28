@@ -1,24 +1,7 @@
 /**
  * Nashmi AI Service - Enhanced for Makanak Platform
  */
-import Groq from "groq-sdk";
-import { collection, addDoc } from 'firebase/firestore';
-import { serverTimestamp } from 'firebase/firestore';
-import { db } from '../config/firebase';
-
-const apiKey = (import.meta.env.VITE_GROQ_API_KEY || "").trim();
-
-// Only initialize if API key is present to avoid crashes
-if (!apiKey) {
-    console.warn("Nashmi AI: VITE_GROQ_API_KEY is missing from .env");
-} else {
-    console.log("Nashmi AI: API Key found (trimmed), length:", apiKey.length);
-}
-
-const groq = apiKey ? new Groq({
-    apiKey: apiKey,
-    dangerouslyAllowBrowser: true // Required for client-side usage, though server-side is safer
-}) : null;
+import { isAiBackendConfigured, requestGroqCompletion } from './aiBackend';
 
 /**
  * Nashmi Persona Definition
@@ -77,24 +60,13 @@ const MODELS = {
 /**
  * Log chat to Firestore for admin review
  */
-const logChatToFirestore = async (userMsg, nashmiResp, context, model) => {
-    try {
-        await addDoc(collection(db, 'nashmi_logs'), {
-            userMessage: userMsg,
-            nashmiResponse: nashmiResp,
-            pageContext: context || 'Home / Global',
-            model: model,
-            timestamp: serverTimestamp()
-        });
-    } catch (e) {
-        console.error("Failed to log chat:", e);
-    }
-};
-
 export const chatWithNashmi = async (userMessage, pageContext = "", history = [], retryCount = 0, useModel = MODELS.ULTRA) => {
-    if (!groq) {
-        console.error("Nashmi AI Service: Groq not initialized. Check VITE_GROQ_API_KEY.");
-        return { error: "API_KEY_MISSING", messageAr: "عذراً، نظام الذكاء غير مفعل حالياً. جرب التواصل مع الدعم الفني!", messageEn: "AI Service is currently disabled. Please contact support." };
+    if (!isAiBackendConfigured()) {
+        return {
+            error: 'AI_BACKEND_UNCONFIGURED',
+            messageAr: 'خدمة الذكاء الاصطناعي متوقفة حتى إعداد App Check والخادم الآمن.',
+            messageEn: 'AI is disabled until App Check and the secure backend are configured.'
+        };
     }
 
     // Wrap the request in a timeout to prevent infinite hanging
@@ -112,20 +84,17 @@ export const chatWithNashmi = async (userMessage, pageContext = "", history = []
             { role: "user", content: userMessage }
         ];
 
-        const chatCompletion = await Promise.race([
-            groq.chat.completions.create({
+        const completion = await Promise.race([
+            requestGroqCompletion({
                 messages: messages,
                 model: useModel,
                 temperature: 0.6,
-                max_tokens: 600,
+                maxTokens: 600,
             }),
             timeoutPromise
         ]);
 
-        const responseText = chatCompletion.choices[0]?.message?.content || "";
-        
-        // ASYNC LOGGING (don't block the UI)
-        logChatToFirestore(userMessage, responseText, pageContext, useModel);
+        const responseText = completion.text || "";
 
         return { success: true, text: responseText };
 
@@ -260,10 +229,6 @@ export const gradeEssayAnswer = async (studentAnswer, modelAnswer, questionText 
         };
     };
 
-    if (!groq) {
-        return evaluateLocally();
-    }
-
     const prompt = `You are a very encouraging and generous academic professor grading an Arabic/English student answer.
     
 Question: "${questionText}"
@@ -282,16 +247,16 @@ Respond ONLY with this JSON format:
 
     try {
         const completion = await Promise.race([
-            groq.chat.completions.create({
+            requestGroqCompletion({
                 messages: [{ role: 'user', content: prompt }],
                 model: MODELS.STABLE,
                 temperature: 0.1,
-                max_tokens: 150,
+                maxTokens: 150,
             }),
             new Promise((_, reject) => setTimeout(() => reject(new Error('TIMEOUT')), 10000))
         ]);
 
-        const raw = completion.choices[0]?.message?.content || '';
+        const raw = completion.text || '';
         const jsonMatch = raw.match(/\{[\s\S]*\}/);
         if (!jsonMatch) throw new Error('Invalid JSON');
         const parsed = JSON.parse(jsonMatch[0]);

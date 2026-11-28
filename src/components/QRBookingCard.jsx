@@ -107,14 +107,14 @@ const QRBookingCard = ({
                     borderRadius: '12px',
                     padding: '0.9rem',
                     marginBottom: '1rem',
-                    textAlign: 'right'
+                    textAlign: isAr ? 'right' : 'left'
                 }}>
                     {[
                         { label: isAr ? '📦 المادة:' : '📦 Material:', value: materialName },
                         { label: isAr ? '👤 الاسم:' : '👤 Student:', value: studentName },
-                        { label: isAr ? '🎁 المختبرع:' : '🎁 Donor:', value: donorName },
+                        { label: isAr ? '🎁 المتبرع:' : '🎁 Donor:', value: donorName },
                         { label: isAr ? '🧑‍💼 المنسق:' : '🧑‍💼 Coordinator:', value: coordinatorName },
-                        { label: isAr ? '📅 الموعد:' : '📅 Date:', value: `${pickupDate || '—'} ${pickupTime ? `الساع ${pickupTime}` : ''}` },
+                        { label: isAr ? '📅 الموعد:' : '📅 Date:', value: `${pickupDate || '—'} ${pickupTime ? (isAr ? `الساعة ${pickupTime}` : `at ${pickupTime}`) : ''}` },
                     ].map((row, i) => row.value && (
                         <div key={i} style={{
                             display: 'flex', justifyContent: 'space-between', alignItems: 'center',

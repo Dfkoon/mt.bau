@@ -109,33 +109,33 @@ const TargetGPAPlanner = () => {
               min="0"
               max="4.0"
               required
-              placeholder="مثال: 2.75"
+              placeholder={isAr ? 'مثال: 2.75' : 'e.g. 2.75'}
               value={currentGPA}
               onChange={(e) => setCurrentGPA(e.target.value)}
             />
           </div>
 
           <div className="planner-field">
-            <label>{isAr ? 'الساعات المقطوع (المكتسب) *' : 'Completed Hours *'}</label>
+            <label>{isAr ? 'الساعات المقطوعة (المكتسبة) *' : 'Completed Hours *'}</label>
             <input
               type="number"
               min="1"
               required
-              placeholder="مثال: 45"
+              placeholder={isAr ? 'مثال: 45' : 'e.g. 45'}
               value={completedHours}
               onChange={(e) => setCompletedHours(e.target.value)}
             />
           </div>
 
           <div className="planner-field">
-            <label>{isAr ? 'المعدل التراكمي المستهدف 🎯 *' : 'Target Cumulative GPA *'}</label>
+            <label>{isAr ? 'المعدل التراكمي المستهدف 🎯 *' : 'Target Cumulative GPA 🎯 *'}</label>
             <input
               type="number"
               step="0.01"
               min="0"
               max="4.0"
               required
-              placeholder="مثال: 3.00"
+              placeholder={isAr ? 'مثال: 3.00' : 'e.g. 3.00'}
               value={targetGPA}
               onChange={(e) => setTargetGPA(e.target.value)}
             />
@@ -148,7 +148,7 @@ const TargetGPAPlanner = () => {
               min="1"
               max="24"
               required
-              placeholder="مثال: 15"
+              placeholder={isAr ? 'مثال: 15' : 'e.g. 15'}
               value={semesterHours}
               onChange={(e) => setSemesterHours(e.target.value)}
             />

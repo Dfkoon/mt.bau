@@ -3,13 +3,13 @@ import { collection, addDoc, getDocs, doc, updateDoc, deleteDoc, query, where, o
 
 const TESTIMONIALS_COLLECTION = 'testimonials';
 
-// Submit a new testimonial (Instant display, Admin can delete later)
+// Submit a testimonial for staff approval before public display.
 export const submitTestimonial = async (testimonialData) => {
     try {
         const docRef = await addDoc(collection(db, TESTIMONIALS_COLLECTION), {
             ...testimonialData,
-            status: 'approved',
-            approved: true,
+            status: 'pending',
+            approved: false,
             createdAt: serverTimestamp(),
         });
         return { success: true, id: docRef.id };

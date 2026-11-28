@@ -18,7 +18,7 @@ const UsefulSitesSection = () => {
             id: 2,
             title: t('site.2.title'),
             desc: t('site.2.desc'),
-            icon: '',
+            icon: '📚',
             link: 'https://www.khanacademy.org'
         },
         {
@@ -69,6 +69,13 @@ const UsefulSitesSection = () => {
             desc: t('site.9.desc'),
             icon: '☕',
             link: 'https://netbeans.apache.org'
+        },
+        {
+            id: 10,
+            title: t('site.10.title'),
+            desc: t('site.10.desc'),
+            icon: '🤖',
+            link: 'https://learn-arduino-red.vercel.app/#board'
         }
     ];
 

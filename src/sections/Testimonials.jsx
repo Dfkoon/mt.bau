@@ -170,7 +170,7 @@ const Testimonials = () => {
     // Auto-play: Change testimonial every 5 seconds
     useEffect(() => {
         // Don't auto-play if user is hovering or if there's only one testimonial
-        if (isHovered || testimonials.length <= 1) return;
+        if (isHovered || testimonials.length <= 1 || document.hidden) return;
 
         const interval = setInterval(() => {
             handleNext();

@@ -30,15 +30,17 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
                 <ul className="sidebar-links">
                     <li><Link to="/" onClick={toggleSidebar}>{t('nav.home')}</Link></li>
                     <li><Link to="/materials" onClick={toggleSidebar}>{t('nav.materials')}</Link></li>
+                    <li><Link to="/lessons" onClick={toggleSidebar}>{t('nav.lessons')}</Link></li>
                     <li><Link to="/plans" onClick={toggleSidebar}>{t('nav.plans')}</Link></li>
                     <li><Link to="/grading" onClick={toggleSidebar}>{t('nav.grading') || 'نظام العلامات'}</Link></li>
                     <li><Link to="/quiz" onClick={toggleSidebar}>{t('nav.quiz')}</Link></li>
                     <li><Link to="/calendar" onClick={toggleSidebar}>{t('nav.calendar')}</Link></li>
                     <li><Link to="/exchange" onClick={toggleSidebar}>{t('nav.exchange')}</Link></li>
-                    <li><Link to="/watcher" onClick={toggleSidebar} style={{ fontWeight: 800, color: '#10b981', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}><span>{t('nav.watcher')}</span> <span className="watcher-badge-pill">مباشر</span></Link></li>
+                    <li><Link to="/watcher" onClick={toggleSidebar} style={{ fontWeight: 800, color: '#10b981', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}><span>{t('nav.watcher')}</span> <span className="watcher-badge-pill">{language === 'ar' ? 'مباشر' : 'Live'}</span></Link></li>
 
 
                     <li><Link to="/faq" onClick={toggleSidebar}>{t('nav.faq')}</Link></li>
+                    <li><Link to="/about" onClick={toggleSidebar}>{t('nav.about')}</Link></li>
 
                     <div className="divider" style={{ borderTop: '1px solid var(--glass-border)', margin: '10px 0' }}></div>
                     <li><a href="#/#lemon-chat" onClick={toggleSidebar}>{t('nav.nashmi')}</a></li>

@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useParams, useNavigate, Link, useLocation } from 'react-router-dom';
 import { useLanguage } from '../contexts/LanguageContext';
-import { quizData as baseQuizData, quizCategories } from '../data/quizData';
+import { quizData as baseQuizData } from '../data/quizData';
+import { quizCategories } from '../data/quizCatalog';
 import { extraQuizData } from '../data/quizDataExtra';
 import FileUploader from '../components/FileUploader';
 import { submitQuestionReport, updateQuestionReportNote } from '../services/quizReportService';
@@ -281,11 +282,68 @@ const renderTextWithCode = (rawText) => {
     });
 
     const sanitizeHtml = (htmlStr) => {
-        if (!htmlStr) return '';
-        return htmlStr
-            .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
-            .replace(/on\w+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
-            .replace(/javascript\s*:/gi, '');
+        const allowedTags = new Set([
+            'span', 'div', 'p', 'br', 'hr', 'strong', 'b', 'em', 'i', 'u', 's',
+            'sub', 'sup', 'code', 'pre', 'blockquote', 'ul', 'ol', 'li', 'table',
+            'thead', 'tbody', 'tfoot', 'tr', 'th', 'td', 'caption', 'math',
+            'semantics', 'mrow', 'mi', 'mn', 'mo', 'ms', 'msup', 'msub',
+            'msubsup', 'mfrac', 'msqrt', 'mroot', 'mtext', 'mspace', 'mstyle',
+            'menclose', 'mphantom', 'mpadded', 'mover', 'munder', 'munderover',
+            'mtable', 'mtr', 'mtd', 'annotation'
+        ]);
+        const allowedAttributes = new Set([
+            'class', 'dir', 'aria-hidden', 'encoding', 'mathvariant', 'stretchy',
+            'accent', 'accentunder', 'fence', 'separator', 'lspace', 'rspace',
+            'mathsize', 'width', 'height', 'depth', 'voffset', 'columnalign',
+            'rowspacing', 'columnspacing', 'rowspan', 'columnspan', 'xmlns'
+        ]);
+        const allowedStyles = new Set([
+            'background-color', 'border', 'border-radius', 'color', 'display',
+            'font-size', 'font-style', 'font-weight', 'height', 'left', 'margin',
+            'margin-left', 'margin-right', 'margin-top', 'margin-bottom', 'padding',
+            'position', 'right', 'text-align', 'text-decoration', 'top', 'vertical-align',
+            'white-space', 'width'
+        ]);
+        const template = document.createElement('template');
+        template.innerHTML = String(htmlStr || '');
+
+        const cleanElement = (element) => {
+            for (const child of Array.from(element.children)) {
+                cleanElement(child);
+            }
+
+            if (!allowedTags.has(element.tagName.toLowerCase())) {
+                if (['script', 'style', 'iframe', 'object', 'embed', 'svg', 'form'].includes(element.tagName.toLowerCase())) {
+                    element.remove();
+                } else {
+                    element.replaceWith(...Array.from(element.childNodes));
+                }
+                return;
+            }
+
+            for (const attribute of Array.from(element.attributes)) {
+                const name = attribute.name.toLowerCase();
+                if (name === 'style') {
+                    const safeStyles = Array.from(element.style)
+                        .filter((property) => {
+                            const value = element.style.getPropertyValue(property);
+                            return allowedStyles.has(property)
+                                && !/(url|expression|javascript|var|attr|@|\\\\)/i.test(value)
+                                && /^[#(),.%\w\s+-]+$/.test(value);
+                        })
+                        .map((property) => `${property}:${element.style.getPropertyValue(property)}`);
+                    if (safeStyles.length) element.setAttribute('style', safeStyles.join(';'));
+                    else element.removeAttribute('style');
+                } else if (!allowedAttributes.has(name)) {
+                    element.removeAttribute(attribute.name);
+                }
+            }
+        };
+
+        for (const child of Array.from(template.content.children)) {
+            cleanElement(child);
+        }
+        return template.innerHTML;
     };
 
     // Modern multi-language support for markdown code blocks
@@ -610,31 +668,66 @@ const Quiz = () => {
         };
         const localPartsObj = getLocalPartsMap();
 
+        const normalizeAr = (str = '') =>
+            String(str)
+                .trim()
+                .replace(/[\u064B-\u065F\u0640]/g, '')
+                .replace(/[أإآ]/g, 'ا')
+                .replace(/ة+/g, 'ه')
+                .replace(/ه+/g, 'ه')
+                .replace(/ى/g, 'ي')
+                .replace(/[()[\]\-_،,./\\]/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim()
+                .toLowerCase();
+
+        const hasEnglishChars = (str) => Boolean(str && /[a-zA-Z]/.test(String(str)));
+        const hasArabicChars = (str) => Boolean(str && /[\u0600-\u06FF]/.test(String(str)));
+
         const isMatchingSubject = (s1, s2) => {
             if (!s1 || !s2) return false;
             const id1 = String(s1.id || s1).trim().toLowerCase().replace(/[-_]/g, '');
             const id2 = String(s2.id || s2).trim().toLowerCase().replace(/[-_]/g, '');
-            if (id1 === id2) return true;
-            if (s1.nameAr && s2.nameAr && s1.nameAr.trim() === s2.nameAr.trim()) return true;
+            if (id1 && id2 && id1 === id2) return true;
+            if ((id1 === 'discretemath' && id2 === 'discretemathstructures') || (id1 === 'discretemathstructures' && id2 === 'discretemath')) return true;
+            if (s1.nameAr && s2.nameAr && normalizeAr(s1.nameAr) === normalizeAr(s2.nameAr)) return true;
             if (s1.name && s2.name && s1.name.trim().toLowerCase() === s2.name.trim().toLowerCase()) return true;
             return false;
         };
 
         let cats = quizCategories.map(cat => {
             const dbSub = dbSubjects.find(s => isMatchingSubject(s, cat));
-            const baseCat = dbSub ? { ...cat, ...dbSub } : cat;
+            const baseCat = dbSub ? {
+                ...cat,
+                ...dbSub,
+                id: cat.id,
+                // Keep clean static English & Arabic names if Firestore has typos, missing translations, or literal translations
+                name: cat.name || (hasEnglishChars(dbSub.name) ? dbSub.name : cat.nameAr),
+                nameAr: cat.nameAr || (hasArabicChars(dbSub.nameAr) ? dbSub.nameAr : dbSub.name),
+                icon: cat.icon || dbSub.icon
+            } : cat;
 
-            const staticParts = baseCat.parts || [];
+            const staticParts = cat.parts || [];
             const partsMap = new Map();
             staticParts.forEach(p => partsMap.set(p.id, { ...p }));
 
             // 1. Merge Firestore DB parts for this subject
-            const matchingDbParts = dbParts.filter(p => isMatchingSubject(p.subjectId, cat.id));
+            const matchingDbParts = dbParts.filter(p => isMatchingSubject(p.subjectId, cat.id) || (dbSub && isMatchingSubject(p.subjectId, dbSub.id)));
             matchingDbParts.forEach(dp => {
                 if (partsMap.has(dp.id)) {
-                    partsMap.set(dp.id, { ...partsMap.get(dp.id), ...dp });
+                    const existingPart = partsMap.get(dp.id);
+                    partsMap.set(dp.id, {
+                        ...existingPart,
+                        ...dp,
+                        title: existingPart.title || (hasEnglishChars(dp.title) ? dp.title : existingPart.titleAr),
+                        titleAr: existingPart.titleAr || (hasArabicChars(dp.titleAr) ? dp.titleAr : dp.title)
+                    });
                 } else if (!dp.hidden && !dp.deleted) {
-                    partsMap.set(dp.id, dp);
+                    partsMap.set(dp.id, {
+                        ...dp,
+                        title: hasEnglishChars(dp.title) ? dp.title : (dp.titleAr || dp.title || 'Quiz'),
+                        titleAr: hasArabicChars(dp.titleAr) ? dp.titleAr : (dp.title || dp.titleAr || 'اختبار')
+                    });
                 }
             });
 
@@ -645,16 +738,49 @@ const Quiz = () => {
             };
         });
 
-        // Add completely new subjects from Firestore
+        // Add completely new subjects from Firestore (deduplicating against static categories)
         dbSubjects.forEach(sub => {
             const exists = cats.some(c => isMatchingSubject(c, sub));
             if (!exists) {
                 const subParts = dbParts.filter(p => isMatchingSubject(p.subjectId, sub.id) && !p.hidden && !p.deleted);
-                cats.push({ ...sub, parts: subParts });
+                // Fix known literal translations from Firestore
+                let cleanEn = hasEnglishChars(sub.name) ? sub.name : (sub.nameAr || 'Subject');
+                if (/separate mathematics/i.test(cleanEn)) cleanEn = 'Discrete Mathematics';
+                let cleanAr = hasArabicChars(sub.nameAr) ? sub.nameAr : (sub.name || 'مادة');
+                if (/discrete math/i.test(cleanAr)) cleanAr = 'هياكل الرياضيات المنفصلة';
+                cats.push({
+                    ...sub,
+                    name: cleanEn,
+                    nameAr: cleanAr,
+                    parts: subParts
+                });
             }
         });
 
-        return cats.filter(cat => !cat.deleted && !cat.hidden);
+        // Deduplicate any two categories that resolve to the same normalized Arabic or English name
+        const deduped = [];
+        cats.filter(cat => !cat.deleted && !cat.hidden).forEach(cat => {
+            const dupIdx = deduped.findIndex(existing =>
+                (existing.name && cat.name && existing.name.trim().toLowerCase() === cat.name.trim().toLowerCase()) ||
+                (existing.nameAr && cat.nameAr && normalizeAr(existing.nameAr) === normalizeAr(cat.nameAr))
+            );
+            if (dupIdx > -1) {
+                const existing = deduped[dupIdx];
+                const combinedPartsMap = new Map();
+                (existing.parts || []).forEach(p => combinedPartsMap.set(p.id, p));
+                (cat.parts || []).forEach(p => {
+                    if (!combinedPartsMap.has(p.id)) combinedPartsMap.set(p.id, p);
+                });
+                deduped[dupIdx] = {
+                    ...existing,
+                    parts: Array.from(combinedPartsMap.values())
+                };
+            } else {
+                deduped.push(cat);
+            }
+        });
+
+        return deduped;
     }, [dbSubjects, dbParts]);
 
     // Active category dynamically synced with mergedCategories
@@ -1728,8 +1854,8 @@ const Quiz = () => {
                                                 <div className="moodle-q-content-box">
                                                     <div className={`moodle-q-text-area ${isCurrentQuestionEnglish ? 'force-ltr' : ''}`} dir={isCurrentQuestionEnglish ? 'ltr' : 'auto'}>
                                                         {q.codeBlock && <CodeBlock code={q.codeBlock} />}
-                                                        <div className="moodle-q-text-main" dir={isTextEnglish(displayLang === 'ar' ? (q.questionAr || q.questionEn) : q.questionEn) ? 'ltr' : 'auto'} style={{ direction: isTextEnglish(displayLang === 'ar' ? (q.questionAr || q.questionEn) : q.questionEn) ? 'ltr' : undefined, textAlign: isTextEnglish(displayLang === 'ar' ? (q.questionAr || q.questionEn) : q.questionEn) ? 'left' : undefined, unicodeBidi: 'isolate' }}>
-                                                            {renderTextWithCode(displayLang === 'ar' ? (q.questionAr || q.questionEn) : q.questionEn)}
+                                                        <div className="moodle-q-text-main" dir={isTextEnglish(displayLang === 'ar' ? (q.questionAr || q.questionEn) : (q.questionEn || q.questionAr)) ? 'ltr' : 'auto'} style={{ direction: isTextEnglish(displayLang === 'ar' ? (q.questionAr || q.questionEn) : (q.questionEn || q.questionAr)) ? 'ltr' : undefined, textAlign: isTextEnglish(displayLang === 'ar' ? (q.questionAr || q.questionEn) : (q.questionEn || q.questionAr)) ? 'left' : undefined, unicodeBidi: 'isolate' }}>
+                                                            {renderTextWithCode(displayLang === 'ar' ? (q.questionAr || q.questionEn) : (q.questionEn || q.questionAr))}
                                                         </div>
 
                                                         {(q.image || q.image2) && (
@@ -1902,7 +2028,7 @@ const Quiz = () => {
                                                                                             <img src={o.image} alt="Option Choice" className="moodle-option-image" style={{ maxHeight: '150px', maxWidth: '100%', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.1)' }} />
                                                                                         </div>
                                                                                     )}
-                                                                                    {renderTextWithCode(displayLang === 'ar' ? (o.textAr || o.textEn) : o.textEn)}
+                                                                                    {renderTextWithCode(displayLang === 'ar' ? (o.textAr || o.textEn) : (o.textEn || o.textAr))}
                                                                                 </div>
                                                                             )}
                                                                             {isSelected && isCorrect && <span className="moodle-check-icon"> ✔</span>}
@@ -2225,8 +2351,8 @@ const Quiz = () => {
                 <div className="moodle-review-layout">
                     {/* Main Quiz Content */}
                     <div className="moodle-questions-column">
-                        {/* AI Note Banner - only shown when noteAr is set on the quiz */}
-                        {currentQuiz.noteAr && (
+                        {/* AI Note Banner - only shown when noteAr or noteEn is set on the quiz */}
+                        {(currentQuiz.noteAr || currentQuiz.noteEn) && (
                             <div className="quiz-instructional-banner fade-in no-print" style={{
                                 background: 'linear-gradient(135deg, rgba(244,67,54,0.12), rgba(255,152,0,0.10))',
                                 borderLeft: '4px solid #F44336',
@@ -2235,7 +2361,7 @@ const Quiz = () => {
                             }}>
                                 <div className="banner-icon">🤖</div>
                                 <div className="banner-text" style={{ fontWeight: 600, color: 'var(--text-primary, #333)' }}>
-                                    {currentQuiz.noteAr}
+                                    {language === 'ar' ? (currentQuiz.noteAr || currentQuiz.noteEn) : (currentQuiz.noteEn || currentQuiz.noteAr)}
                                 </div>
                             </div>
                         )}
@@ -2392,7 +2518,7 @@ const Quiz = () => {
                                 <div className={`moodle-q-text-area ${isCurrentQuestionEnglish ? 'force-ltr' : ''}`} dir={isCurrentQuestionEnglish ? 'ltr' : 'auto'}>
                                     {question.codeBlock && <CodeBlock code={question.codeBlock} />}
                                     <div className="moodle-q-text-main" dir={isCurrentQuestionEnglish ? 'ltr' : 'auto'} style={{ direction: isCurrentQuestionEnglish ? 'ltr' : undefined, textAlign: isCurrentQuestionEnglish ? 'left' : undefined, unicodeBidi: 'isolate' }}>
-                                        {renderTextWithCode(displayLang === 'ar' ? (question.questionAr || question.questionEn) : question.questionEn)}
+                                        {renderTextWithCode(displayLang === 'ar' ? (question.questionAr || question.questionEn) : (question.questionEn || question.questionAr))}
                                     </div>
 
                                     {(question.image || question.image2) && (
@@ -2527,7 +2653,7 @@ const Quiz = () => {
                                                                         <img src={opt.image} alt="Option Choice" className="moodle-option-image" style={{ maxHeight: '150px', maxWidth: '100%', borderRadius: '8px' }} />
                                                                     </div>
                                                                 )}
-                                                                {renderTextWithCode(displayLang === 'ar' ? (opt.textAr || opt.textEn) : opt.textEn)}
+                                                                {renderTextWithCode(displayLang === 'ar' ? (opt.textAr || opt.textEn) : (opt.textEn || opt.textAr))}
                                                             </div>
                                                         </label>
                                                     </div>
@@ -2582,7 +2708,7 @@ const Quiz = () => {
                                                                             <img src={opt.image} alt="Option Choice" className="moodle-option-image" style={{ maxHeight: '150px', maxWidth: '100%', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.1)' }} />
                                                                         </div>
                                                                     )}
-                                                                    {renderTextWithCode(displayLang === 'ar' ? (opt.textAr || opt.textEn) : opt.textEn)}
+                                                                    {renderTextWithCode(displayLang === 'ar' ? (opt.textAr || opt.textEn) : (opt.textEn || opt.textAr))}
                                                                 </div>
                                                             )}
                                                         </label>
@@ -2610,7 +2736,7 @@ const Quiz = () => {
                                                 />
                                                 {question.correctAnswer && showResults && (
                                                     <div style={{ color: '#495057', fontSize: '0.95rem' }}>
-                                                        <strong>{language === 'ar' ? 'الإجابة الصحيحةة:' : 'Correct answer:'}</strong> {question.correctAnswer}
+                                                        <strong>{language === 'ar' ? 'الإجابة الصحيحة:' : 'Correct answer:'}</strong> {question.correctAnswer}
                                                     </div>
                                                 )}
                                             </div>
@@ -2924,7 +3050,7 @@ const Quiz = () => {
                             <span className="disclaimer-icon">💡</span>
                             <p>
                                 {language === 'ar'
-                                    ? 'تنويه: الأسئلة الموجود هنا هي عبار عن أسئلة سنوات سابق تم تحويلها لنمط اختبار تفاعلي'
+                                    ? 'تنويه: الأسئلة الموجودة هنا هي عبارة عن أسئلة سنوات سابقة تم تحويلها لنمط اختبار تفاعلي'
                                     : 'Note: The questions provided here are past paper questions adapted into an interactive test format'
                                 }
                             </p>
@@ -2939,7 +3065,7 @@ const Quiz = () => {
                                 <input
                                     type="text"
                                     className="quiz-search-input"
-                                    placeholder={language === 'ar' ? 'ابحث عن مادة... (مثلاً: برمج، رياضيات)' : 'Search for a subject... (e.g., Programming, Math)'}
+                                    placeholder={language === 'ar' ? 'ابحث عن مادة... (مثلاً: برمجة، رياضيات)' : 'Search for a subject... (e.g., Programming, Math)'}
                                     value={searchTerm}
                                     onChange={(e) => setSearchTerm(e.target.value)}
                                 />
@@ -2956,7 +3082,7 @@ const Quiz = () => {
                             <div className="subjects-index-container fade-in">
                                 <div className="index-header">
                                     <span className="index-icon">📚</span>
-                                    <h3 className="index-title">{language === 'ar' ? 'فهرس المواد المتاح' : 'Available Subjects Index'}</h3>
+                                    <h3 className="index-title">{language === 'ar' ? 'فهرس المواد المتاحة' : 'Available Subjects Index'}</h3>
                                 </div>
                                 <div className="subjects-chips-grid">
                                     {[...mergedCategories].reverse().map((category, index) => (

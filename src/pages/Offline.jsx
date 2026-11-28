@@ -1,8 +1,11 @@
 import React, { useState, useEffect } from 'react';
+import { useLanguage } from '../contexts/LanguageContext';
 import './Offline.css';
 import cavemanGif from '../assets/caveman_404.gif';
 
 const Offline = ({ code = "404", title, subtitle, showHome = true }) => {
+    const { language } = useLanguage();
+    const isAr = language === 'ar';
     const [dots, setDots] = useState('');
     const [isRetrying, setIsRetrying] = useState(false);
     const [isOnline, setIsOnline] = useState(navigator.onLine);
@@ -39,17 +42,19 @@ const Offline = ({ code = "404", title, subtitle, showHome = true }) => {
         window.location.hash = '#/';
     };
 
-    const displayCode = !isOnline ? "انقطع الاتصال" : code;
+    const displayCode = !isOnline ? (isAr ? "انقطع الاتصال" : "Offline") : code;
     const defaultTitle = !isOnline 
-        ? "يبدو أنك فقدت الاتصال بالإنترنت!" 
-        : (code === "404" ? "عذراً، الصفحة غير موجودة!" : "حدث خطأ غير متوقع");
+        ? (isAr ? "يبدو أنك فقدت الاتصال بالإنترنت!" : "It looks like you lost your internet connection!")
+        : (code === "404"
+            ? (isAr ? "عذراً، الصفحة غير موجودة!" : "Sorry, Page Not Found!")
+            : (isAr ? "حدث خطأ غير متوقع" : "An unexpected error occurred"));
     
     const defaultSubtitle = !isOnline
-        ? `يرجى التحقق من اتصالك بالشبكة وإعادة المحاولة${dots}`
-        : "الصفحة التي تبحث عنها غير متوفرة حالياً أو تم نقلها.";
+        ? (isAr ? `يرجى التحقق من اتصالك بالشبكة وإعادة المحاولة${dots}` : `Please check your network connection and try again${dots}`)
+        : (isAr ? "الصفحة التي تبحث عنها غير متوفرة حالياً أو تم نقلها." : "The page you are looking for is currently unavailable or has been moved.");
 
     return (
-        <section className="page_404" dir="rtl">
+        <section className="page_404" dir={isAr ? "rtl" : "ltr"}>
             <div className="container_404">
                 <div className="row_404">
                     <div className="col_404">
@@ -77,7 +82,9 @@ const Offline = ({ code = "404", title, subtitle, showHome = true }) => {
                                         className="link_404"
                                         disabled={isRetrying}
                                     >
-                                        {isRetrying ? "جاري إعادة التحميل..." : "إعادة تحميل الصفحة 🔄"}
+                                        {isRetrying
+                                            ? (isAr ? "جاري إعادة التحميل..." : "Reloading...")
+                                            : (isAr ? "إعادة تحميل الصفحة 🔄" : "Reload Page 🔄")}
                                     </button>
                                 </div>
                             </div>

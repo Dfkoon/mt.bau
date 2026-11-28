@@ -1,51 +1,138 @@
-import React from 'react';
+import * as React from 'react';
 import { HashRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Sidebar from './components/Sidebar';
 import ScrollToTop from './components/ScrollToTop';
 import { Toaster } from 'react-hot-toast';
-const HeroSection = React.lazy(() => import('./sections/HeroSection'));
-const AnnouncementMarquee = React.lazy(() => import('./components/AnnouncementMarquee'));
-const LemonChat = React.lazy(() => import('./sections/LemonChat'));
-const UpcomingEvents = React.lazy(() => import('./sections/UpcomingEvents'));
-const ProjectsSection = React.lazy(() => import('./sections/ProjectsSection'));
-const ServicesSection = React.lazy(() => import('./sections/ServicesSection'));
-const RequestServicesSection = React.lazy(() => import('./sections/RequestServicesSection'));
-const UsefulSitesSection = React.lazy(() => import('./sections/UsefulSitesSection'));
-const WeeklyTip = React.lazy(() => import('./sections/WeeklyTip'));
-const Testimonials = React.lazy(() => import('./sections/Testimonials'));
-const SuggestionsSection = React.lazy(() => import('./sections/SuggestionsSection'));
-const GraduationPromo = React.lazy(() => import('./sections/GraduationPromo'));
-const Footer = React.lazy(() => import('./components/Footer'));
+const lazyWithTimeout = (loader) => React.lazy(() => new Promise((resolve, reject) => {
+  const timeoutId = window.setTimeout(() => reject(new Error('Page load timed out')), 20000);
+  loader().then(
+    (module) => {
+      window.clearTimeout(timeoutId);
+      resolve(module);
+    },
+    (error) => {
+      window.clearTimeout(timeoutId);
+      reject(error);
+    }
+  );
+}));
+
+const HeroSection = lazyWithTimeout(() => import('./sections/HeroSection'));
+const AnnouncementMarquee = lazyWithTimeout(() => import('./components/AnnouncementMarquee'));
+const LemonChat = lazyWithTimeout(() => import('./sections/LemonChat'));
+const UpcomingEvents = lazyWithTimeout(() => import('./sections/UpcomingEvents'));
+const ProjectsSection = lazyWithTimeout(() => import('./sections/ProjectsSection'));
+const ServicesSection = lazyWithTimeout(() => import('./sections/ServicesSection'));
+const RequestServicesSection = lazyWithTimeout(() => import('./sections/RequestServicesSection'));
+const UsefulSitesSection = lazyWithTimeout(() => import('./sections/UsefulSitesSection'));
+const WeeklyTip = lazyWithTimeout(() => import('./sections/WeeklyTip'));
+const Testimonials = lazyWithTimeout(() => import('./sections/Testimonials'));
+const SuggestionsSection = lazyWithTimeout(() => import('./sections/SuggestionsSection'));
+const GraduationPromo = lazyWithTimeout(() => import('./sections/GraduationPromo'));
+const Footer = lazyWithTimeout(() => import('./components/Footer'));
 import PageTitleUpdater from './components/PageTitleUpdater';
+import PageBreadcrumbs from './components/PageBreadcrumbs';
+import NewsChannelBanner from './components/NewsChannelBanner';
 import OfflineBanner from './components/OfflineBanner';
 import GlobalOfflineScreen from './components/GlobalOfflineScreen';
-const Offline = React.lazy(() => import('./pages/Offline'));
+const Offline = lazyWithTimeout(() => import('./pages/Offline'));
 
-const StudyMaterials = React.lazy(() => import('./pages/StudyMaterials'));
-const AcademicPlans = React.lazy(() => import('./pages/AcademicPlans'));
-const Quiz = React.lazy(() => import('./pages/Quiz'));
-const AcademicCalendar = React.lazy(() => import('./pages/AcademicCalendar'));
-const GradingSystem = React.lazy(() => import('./pages/GradingSystem'));
-const MaterialExchange = React.lazy(() => import('./pages/MaterialExchange'));
-const SecureGateway = React.lazy(() => import('./pages/SecureGateway'));
-const FAQ = React.lazy(() => import('./pages/FAQ'));
-const AboutUs = React.lazy(() => import('./pages/AboutUs'));
-const Legal = React.lazy(() => import('./pages/Legal'));
+const StudyMaterials = lazyWithTimeout(() => import('./pages/StudyMaterials'));
+const StudyLessons = React.lazy(() => import('./pages/StudyLessons'));
+const AcademicPlans = lazyWithTimeout(() => import('./pages/AcademicPlans'));
+const Quiz = lazyWithTimeout(() => import('./pages/Quiz'));
+const AcademicCalendar = lazyWithTimeout(() => import('./pages/AcademicCalendar'));
+const GradingSystem = lazyWithTimeout(() => import('./pages/GradingSystem'));
+const MaterialExchange = lazyWithTimeout(() => import('./pages/MaterialExchange'));
+const SecureGateway = lazyWithTimeout(() => import('./pages/SecureGateway'));
+const FAQ = lazyWithTimeout(() => import('./pages/FAQ'));
+const AboutUs = lazyWithTimeout(() => import('./pages/AboutUs'));
+const Legal = lazyWithTimeout(() => import('./pages/Legal'));
 import './index.css';
+import './responsive-layout.css';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from './config/firebase';
 
 import CookieConsent from './components/CookieConsent';
 import SplashScreen from './components/SplashScreen';
+import { useLanguage } from './contexts/LanguageContext';
 
-const ReportModal = React.lazy(() => import('./components/ReportModal'));
+const ReportModal = lazyWithTimeout(() => import('./components/ReportModal'));
 import StudyProgressTracker from './components/StudyProgressTracker';
 import ReadingProgressBar from './components/ReadingProgressBar';
 import DailyMotivation from './components/DailyMotivation';
 import BackToTopBtn from './components/BackToTopBtn';
 import KeyboardShortcutsHelp from './components/KeyboardShortcutsHelp';
 import NoticeBoard from './components/NoticeBoard';
+
+const PageLoadingScreen = ({ isAr }) => {
+  const [isVisible, setIsVisible] = React.useState(false);
+
+  React.useEffect(() => {
+    const timerId = window.setTimeout(() => setIsVisible(true), 300);
+    return () => window.clearTimeout(timerId);
+  }, []);
+
+  if (!isVisible) return null;
+
+  return (
+    <div className="page-loading-screen" dir={isAr ? 'rtl' : 'ltr'} role="status" aria-live="polite" aria-busy="true">
+      <div className="page-loading-inner">
+        <div className="page-loading-spinner" aria-hidden="true">
+          <div className="spinner-ring"></div>
+          <div className="spinner-ring spinner-ring-2"></div>
+        </div>
+        <p className="page-loading-text">{isAr ? 'جاري تحميل الصفحة...' : 'Loading page...'}</p>
+      </div>
+    </div>
+  );
+};
+
+class PageLoadErrorBoundary extends React.Component {
+  state = { hasError: false };
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error) {
+    console.error('Failed to load page:', error);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      const { isAr } = this.props;
+      return (
+        <div className="page-load-error-screen" dir={isAr ? 'rtl' : 'ltr'} role="alert" aria-live="assertive">
+          <div className="page-load-error-card">
+            <h1>{isAr ? 'تعذر تحميل الصفحة' : 'The page could not be loaded'}</h1>
+            <p>
+              {isAr
+                ? 'حدث خطأ أثناء تحميل الصفحة. تحقق من اتصالك ثم أعد المحاولة.'
+                : 'Something went wrong while loading this page. Check your connection, then try again.'}
+            </p>
+            <button type="button" onClick={() => window.location.reload()}>
+              {isAr ? 'إعادة المحاولة' : 'Try again'}
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    return this.props.children;
+  }
+}
+
+const PageLoadBoundary = ({ children, isAr }) => {
+  const { pathname } = useLocation();
+
+  return (
+    <PageLoadErrorBoundary key={pathname} isAr={isAr}>
+      {children}
+    </PageLoadErrorBoundary>
+  );
+};
 
 const HomePage = () => {
   const location = useLocation();
@@ -76,6 +163,7 @@ const HomePage = () => {
     <>
       <HeroSection />
       <AnnouncementMarquee />
+      <NewsChannelBanner />
 
       <LemonChat />
       <UpcomingEvents />
@@ -101,15 +189,19 @@ const StudyProgressSection = () => (
   </div>
 );
 
-const MaintenanceScreen = ({ message }) => (
-  <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: '24px', background: '#f8fafc', direction: 'rtl' }}>
-    <div style={{ width: 'min(100%, 620px)', padding: '40px 32px', textAlign: 'center', background: '#fff', border: '1px solid #fde68a', borderRadius: '20px', boxShadow: '0 18px 50px rgba(15, 23, 42, 0.10)' }}>
-      <div style={{ fontSize: '48px', marginBottom: '12px' }}>🚧</div>
-      <h1 style={{ margin: '0 0 12px', color: '#172033', fontSize: 'clamp(24px, 5vw, 34px)' }}>الموقع تحت الصيانة</h1>
-      <p style={{ margin: 0, color: '#64748b', fontSize: '16px', lineHeight: 1.8 }}>{message || 'المنصة تحت الصيانة، نعود قريباً!'}</p>
+const MaintenanceScreen = ({ message }) => {
+  const { language } = useLanguage();
+  const isAr = language === 'ar';
+  return (
+    <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: '24px', background: '#f8fafc', direction: isAr ? 'rtl' : 'ltr' }}>
+      <div style={{ width: 'min(100%, 620px)', padding: '40px 32px', textAlign: 'center', background: '#fff', border: '1px solid #fde68a', borderRadius: '20px', boxShadow: '0 18px 50px rgba(15, 23, 42, 0.10)' }}>
+        <div style={{ fontSize: '48px', marginBottom: '12px' }}>🚧</div>
+        <h1 style={{ margin: '0 0 12px', color: '#172033', fontSize: 'clamp(24px, 5vw, 34px)' }}>{isAr ? 'الموقع تحت الصيانة' : 'Site Under Maintenance'}</h1>
+        <p style={{ margin: 0, color: '#64748b', fontSize: '16px', lineHeight: 1.8 }}>{message || (isAr ? 'المنصة تحت الصيانة، نعود قريباً!' : 'The platform is currently under maintenance. We will be back soon!')}</p>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 const LegacyAdminRedirect = () => {
   React.useEffect(() => {
@@ -126,6 +218,8 @@ const LegacyAdminRedirect = () => {
 
 
 function App() {
+  const { language } = useLanguage();
+  const isAr = language === 'ar';
   const [isSidebarOpen, setIsSidebarOpen] = React.useState(false);
   const [maintenanceMode, setMaintenanceMode] = React.useState(false);
   const [maintenanceMessage, setMaintenanceMessage] = React.useState('');
@@ -141,7 +235,13 @@ function App() {
   React.useEffect(() => {
     const loadSettings = async () => {
       try {
-        const settingsDoc = await getDoc(doc(db, 'system_configs', 'global_settings'));
+        const timeoutPromise = new Promise((_, reject) => {
+          setTimeout(() => reject(new Error('Settings timeout')), 5000);
+        });
+        const settingsDoc = await Promise.race([
+          getDoc(doc(db, 'site_settings', 'public')),
+          timeoutPromise,
+        ]);
         if (settingsDoc.exists()) {
           const data = settingsDoc.data();
           setMaintenanceMode(data.maintenance_mode === true);
@@ -174,18 +274,9 @@ function App() {
             },
           }}
         />
-        <React.Suspense fallback={
-          <div className="page-loading-screen">
-            <div className="page-loading-inner">
-              <div className="page-loading-spinner">
-                <div className="spinner-ring"></div>
-                <div className="spinner-ring spinner-ring-2"></div>
-              </div>
-              <p className="page-loading-text">جاري تحميل الصفحة...</p>
-            </div>
-          </div>
-        }>
-          <Routes>
+        <PageLoadBoundary isAr={isAr}>
+          <React.Suspense fallback={<PageLoadingScreen isAr={isAr} />}>
+            <Routes>
             {/* Standalone report page - no navbar/footer */}
             <Route path="/report" element={<ReportModal />} />
 
@@ -204,11 +295,14 @@ function App() {
                     <Sidebar isOpen={isSidebarOpen} toggleSidebar={toggleSidebar} />
 
                     <CookieConsent />
+                    <PageBreadcrumbs />
 
-                    <main>
+                    <main className="site-responsive-main">
                       <Routes>
                         <Route path="/" element={<HomePage />} />
                         <Route path="/materials" element={<StudyMaterials />} />
+                        <Route path="/lessons" element={<StudyLessons />} />
+                        <Route path="/lessons/:categoryId/:courseId" element={<StudyLessons />} />
                         <Route path="/plans" element={<AcademicPlans />} />
                         <Route path="/quiz" element={<Quiz />} />
                         <Route path="/quiz/:quizId" element={<Quiz />} />
@@ -240,8 +334,9 @@ function App() {
                 </div>
               </GlobalOfflineScreen>
             } />
-          </Routes>
-        </React.Suspense>
+            </Routes>
+          </React.Suspense>
+        </PageLoadBoundary>
 
       </Router>
     </>

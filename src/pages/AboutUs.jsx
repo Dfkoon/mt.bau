@@ -154,7 +154,7 @@ const AboutUs = () => {
                     <div className="roadmap-list">
                         {roadmap.map((item, index) => (
                             <div className={`roadmap-item ${item.done ? 'done' : 'planned'}`} key={index}>
-                                <span className="roadmap-status">{item.done ? 'تم' : 'قادم'}</span>
+                                <span className="roadmap-status">{item.done ? (isAr ? 'تم' : 'Done') : (isAr ? 'قادم' : 'Upcoming')}</span>
                                 <span>{item.label}</span>
                             </div>
                         ))}

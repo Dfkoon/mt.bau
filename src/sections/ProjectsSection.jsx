@@ -4,6 +4,7 @@ import './ProjectsSection.css';
 
 const ProjectsSection = () => {
     const { t, language } = useLanguage();
+    const [showTelegramNotice, setShowTelegramNotice] = React.useState(false);
     const projects = [
         {
             id: 1,
@@ -43,6 +44,17 @@ const ProjectsSection = () => {
         }
     ];
 
+    React.useEffect(() => {
+        if (!showTelegramNotice) return undefined;
+
+        const handleKeyDown = (event) => {
+            if (event.key === 'Escape') setShowTelegramNotice(false);
+        };
+
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [showTelegramNotice]);
+
     return (
         <section id="projects" className="projects-section">
             <div className="section-header" data-aos="fade-up">
@@ -69,7 +81,18 @@ const ProjectsSection = () => {
                                     <h3 className="project-title">{project.title}</h3>
                                     <p className="project-desc">{project.desc}</p>
                                 </div>
-                                <a href={project.link} target="_blank" rel="noopener noreferrer" className="bento-link">
+                                <a
+                                    href={project.link}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="bento-link"
+                                    onClick={(event) => {
+                                        if (project.id === 1) {
+                                            event.preventDefault();
+                                            setShowTelegramNotice(true);
+                                        }
+                                    }}
+                                >
                                     <span className="link-text">{t('projects.visit')}</span>
                                     <span className="link-arrow">{language === 'ar' ? '←' : '→'}</span>
                                 </a>
@@ -79,6 +102,44 @@ const ProjectsSection = () => {
                     ))}
                 </div>
             </div>
+            {showTelegramNotice && (
+                <div
+                    className="telegram-notice-overlay"
+                    onClick={(event) => {
+                        if (event.target === event.currentTarget) setShowTelegramNotice(false);
+                    }}
+                >
+                    <div
+                        className="telegram-notice-dialog"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="telegram-notice-title"
+                        aria-describedby="telegram-notice-message"
+                    >
+                        <div className="telegram-notice-icon" aria-hidden="true">ⓘ</div>
+                        <h2 id="telegram-notice-title">{t('telegram.notice.title')}</h2>
+                        <p id="telegram-notice-message">{t('telegram.notice.message')}</p>
+                        <div className="telegram-notice-actions">
+                            <button
+                                type="button"
+                                className="telegram-notice-cancel"
+                                onClick={() => setShowTelegramNotice(false)}
+                            >
+                                {t('telegram.notice.cancel')}
+                            </button>
+                            <a
+                                className="telegram-notice-continue"
+                                href={projects[0].link}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={() => setShowTelegramNotice(false)}
+                            >
+                                {t('telegram.notice.continue')}
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            )}
         </section>
     );
 };

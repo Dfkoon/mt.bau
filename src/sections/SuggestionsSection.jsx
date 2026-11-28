@@ -5,7 +5,8 @@ import { useLanguage } from '../contexts/LanguageContext';
 import './SuggestionsSection.css';
 
 const SuggestionsSection = () => {
-    const { t } = useLanguage();
+    const { t, language } = useLanguage();
+    const isAr = language === 'ar';
     const [formData, setFormData] = useState({
         name: '',
         type: 'suggestion',
@@ -59,9 +60,9 @@ const SuggestionsSection = () => {
             clearTimeout(timeoutId);
             console.error('Error adding document: ', err);
             if (err.message === 'timeout') {
-                setError('تعذر الإرسال. يرجى التحقق من اتصالك بالإنترنت والمحاول مجدداً.');
+                setError(isAr ? 'تعذر الإرسال. يرجى التحقق من اتصالك بالإنترنت والمحاولة مجدداً.' : 'Submission timed out. Please check your internet connection and try again.');
             } else {
-                setError('حدث خطأ أثناء الإرسال. يرجى المحاولة مرة أخرى.');
+                setError(isAr ? 'حدث خطأ أثناء الإرسال. يرجى المحاولة مرة أخرى.' : 'An error occurred while sending. Please try again.');
             }
         } finally {
             setIsLoading(false);

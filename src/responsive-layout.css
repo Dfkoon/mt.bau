@@ -1,0 +1,31 @@
+.site-responsive-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    width: 100%;
+    min-width: 0;
+}
+
+.site-responsive-main > * {
+    min-width: 0;
+}
+
+.site-responsive-main > section {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.site-responsive-main :where(img, video, iframe, canvas) {
+    max-width: 100%;
+}
+
+@media (max-width: 768px) {
+    .site-responsive-main {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .site-responsive-main :where(input, textarea, select, button) {
+        max-width: 100%;
+    }
+}

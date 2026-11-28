@@ -100,7 +100,7 @@ const GPACalculator = () => {
 
     useEffect(() => {
         calculateGPA();
-    }, [subjects, isNewSystem, currentGPA, completedHours]);
+    }, [subjects, isNewSystem, currentGPA, completedHours, language]);
 
     const handleSubjectChange = (id, field, value) => {
         setSubjects(prev => prev.map(sub =>

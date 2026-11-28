@@ -26,13 +26,52 @@ import cgaTreeOld from '../assets/plans/cga_tree_old.png';
 import csTreeOld from '../assets/plans/cs_tree_old.png';
 import seTreeOld from '../assets/plans/se_tree_old.jpg';
 
+const iconShapes = {
+    shield: <path d="M12 3 19 6v5c0 4.5-2.9 8-7 10-4.1-2-7-5.5-7-10V6l7-3Z" />,
+    chart: <><path d="M4 20V10M10 20V4M16 20v-7M22 20V8" /><path d="M2 20h21" /></>,
+    search: <><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 5 5" /></>,
+    vr: <><path d="M3 9.5A2.5 2.5 0 0 1 5.5 7h13A2.5 2.5 0 0 1 21 9.5v5a2.5 2.5 0 0 1-2.5 2.5h-3l-3-3-3 3h-4A2.5 2.5 0 0 1 3 14.5Z" /><path d="M7.5 11h.01M16.5 11h.01" /></>,
+    robot: <><rect x="5" y="7" width="14" height="13" rx="3" /><path d="M12 3v4M9 12h.01M15 12h.01M9 16h6M2 11v5M22 11v5" /></>,
+    palette: <><path d="M12 3a9 9 0 1 0 0 18h1.2a2 2 0 0 0 1.4-3.4 1.8 1.8 0 0 1 1.3-3.1H19a2 2 0 0 0 2-2A9 9 0 0 0 12 3Z" /><path d="M7.5 11h.01M10 7.5h.01M15 7.5h.01M17 11h.01" /></>,
+    computer: <><rect x="3" y="4" width="18" height="13" rx="2" /><path d="M8 21h8M12 17v4" /></>,
+    database: <><ellipse cx="12" cy="5" rx="8" ry="3" /><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7" /></>,
+    gear: <><circle cx="12" cy="12" r="3" /><path d="m19.4 15 .1.1 1.2 1-1.5 2.6-1.5-.6a7.8 7.8 0 0 1-1.5.9l-.3 1.6h-3l-.3-1.6a7.8 7.8 0 0 1-1.5-.9l-1.5.6-1.5-2.6 1.2-1a7 7 0 0 1 0-1.8l-1.2-1 1.5-2.6 1.5.6a7.8 7.8 0 0 1 1.5-.9l.3-1.6h3l.3 1.6a7.8 7.8 0 0 1 1.5.9l1.5-.6 1.5 2.6-1.2 1a7 7 0 0 1-.1 1.7Z" /></>,
+    lock: <><rect x="5" y="10" width="14" height="11" rx="2" /><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3" /></>,
+    sparkles: <><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z" /><path d="m19 14 .9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9L19 14Z" /></>,
+    book: <><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22Z" /><path d="M4 5.5v14A2.5 2.5 0 0 1 6.5 17H20" /></>,
+    grid: <><rect x="4" y="4" width="6" height="6" rx="1" /><rect x="14" y="4" width="6" height="6" rx="1" /><rect x="4" y="14" width="6" height="6" rx="1" /><rect x="14" y="14" width="6" height="6" rx="1" /></>,
+    briefcase: <><rect x="3" y="7" width="18" height="14" rx="2" /><path d="M8 7V4h8v3M3 12h18M10 12v2h4v-2" /></>,
+    folder: <><path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" /></>,
+    file: <><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" /><path d="M14 2v6h6M8 13h8M8 17h8" /></>,
+    eye: <><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></>,
+    close: <path d="m6 6 12 12M18 6 6 18" />,
+    external: <><path d="M14 4h6v6M20 4l-9 9" /><path d="M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5" /></>,
+    refresh: <><path d="M20 7v5h-5M4 17v-5h5" /><path d="M5.5 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.5-3" /></>,
+    construction: <><path d="m14 7 3-3 3 3-3 3M5 19l9-9M4 20l3-1-2-2-1 3Z" /><path d="M14 4 20 10" /></>,
+};
+
+const AcademicPlansIcon = ({ name, className }) => (
+    <svg
+        className={`academic-plans-icon ${className || ''}`}
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+    >
+        {iconShapes[name] || iconShapes.grid}
+    </svg>
+);
+
 // Expected Career Opportunities Data (Official BAU Faculty of AI Directory)
 const CAREER_DATA = [
     {
         majorId: 'cybersecurity',
         nameAr: 'أمن المعلومات والفضاء الإلكتروني',
         nameEn: 'Info & Cybersecurity',
-        icon: '🛡️',
+        icon: 'shield',
         color: '#ef4444',
         accentBg: 'rgba(239, 68, 68, 0.08)',
         badgeText: '17 مهنة متوقعة',
@@ -60,7 +99,7 @@ const CAREER_DATA = [
         majorId: 'datascience',
         nameAr: 'علم البيانات',
         nameEn: 'Data Science & AI',
-        icon: '📊',
+        icon: 'chart',
         color: '#3b82f6',
         accentBg: 'rgba(59, 130, 246, 0.08)',
         badgeText: '16 مهنة متوقعة',
@@ -87,7 +126,7 @@ const CAREER_DATA = [
         majorId: 'digitalforensics',
         nameAr: 'التحقيقات الجنائية الرقمية',
         nameEn: 'Digital Forensics',
-        icon: '🔍',
+        icon: 'search',
         color: '#f59e0b',
         accentBg: 'rgba(245, 158, 11, 0.08)',
         badgeText: '15 مهنة متوقعة',
@@ -113,7 +152,7 @@ const CAREER_DATA = [
         majorId: 'vr',
         nameAr: 'الواقع الافتراضي والمعزز',
         nameEn: 'Virtual Reality & AR',
-        icon: '🥽',
+        icon: 'vr',
         color: '#a855f7',
         accentBg: 'rgba(168, 85, 247, 0.08)',
         badgeText: '6 مهن متوقعة',
@@ -130,7 +169,7 @@ const CAREER_DATA = [
         majorId: 'airobotics',
         nameAr: 'الذكاء الاصطناعي والروبوتات',
         nameEn: 'AI & Robotics',
-        icon: '🤖',
+        icon: 'robot',
         color: '#10b981',
         accentBg: 'rgba(16, 185, 129, 0.08)',
         badgeText: '9 مهن متوقعة',
@@ -150,7 +189,7 @@ const CAREER_DATA = [
         majorId: 'cga',
         nameAr: 'الرسم الحاسوبي والرسوم المتحركة',
         nameEn: 'Computer Graphics & Animation',
-        icon: '🎨',
+        icon: 'palette',
         color: '#ec4899',
         accentBg: 'rgba(236, 72, 153, 0.08)',
         badgeText: '6 مهن متوقعة',
@@ -167,7 +206,7 @@ const CAREER_DATA = [
         majorId: 'cs',
         nameAr: 'علم الحاسوب',
         nameEn: 'Computer Science',
-        icon: '💻',
+        icon: 'computer',
         color: '#6366f1',
         accentBg: 'rgba(99, 102, 241, 0.08)',
         badgeText: '6 مهن متوقعة',
@@ -184,7 +223,7 @@ const CAREER_DATA = [
         majorId: 'cis',
         nameAr: 'نظم المعلومات الحاسوبية',
         nameEn: 'Computer Information Systems (CIS)',
-        icon: '🗄️',
+        icon: 'database',
         color: '#06b6d4',
         accentBg: 'rgba(6, 182, 212, 0.08)',
         badgeText: '6 مهن متوقعة',
@@ -201,7 +240,7 @@ const CAREER_DATA = [
         majorId: 'se',
         nameAr: 'هندسة البرمجيات',
         nameEn: 'Software Engineering',
-        icon: '⚙️',
+        icon: 'gear',
         color: '#8b5cf6',
         accentBg: 'rgba(139, 92, 246, 0.08)',
         badgeText: '6 مهن متوقعة',
@@ -232,6 +271,12 @@ const MAJOR_DESCRIPTIONS = [
             'فهم وتطبيق أدوات التشفير والدعم الفني للحماية من الجرائم الإلكترونية',
             'إتقان إدارة مخاطر أمن المعلومات واتخاذ القرارات الاستراتيجية'
         ],
+        graduateSpecsEn: [
+            'Evaluate and secure networks, operating systems, and cloud environments',
+            'Design and implement enterprise cybersecurity policies and best practices',
+            'Apply cryptographic tools and technical defenses against cybercrime',
+            'Master information security risk management and strategic decision-making'
+        ],
         masterInfoAr: `درجة الماجستير في أمن المعلومات والفضاء الإلكتروني: يهدف برنامج الماجستير لتنمية المهارات المتخصصة والبحثية تحت إشراف هيئة تدريسية، وإعداد الطلبة للقيام بأدوار ومهام أمنية متقدمة في القطاع الحكومي والخاص وتطوير سياسات الحوكمة والتحقيقات الجنائية لمواجهة التزايد الهائل في الهجمات الإلكترونية.`,
         masterInfoEn: `Master's Degree: Focuses on specialized research and advanced security roles in government and enterprise sectors.`
     },
@@ -248,6 +293,12 @@ const MAJOR_DESCRIPTIONS = [
             'تطوير وبناء خوارزميات إحصائية للتنبؤ وتفسير البيانات',
             'عرض وتمثيل البيانات (Data Visualization) بطرق سهلة ومفيدة لأصحاب القرار',
             'تحليل بيانات منصات التواصل الاجتماعي والتحليلات الرياضية والسياسية'
+        ],
+        graduateSpecsEn: [
+            'Master big data mining fundamentals and machine learning techniques',
+            'Develop statistical algorithms for predictive modeling and data interpretation',
+            'Present and visualize complex data clearly for decision-makers',
+            'Analyze social media, business, sports, and policy datasets effectively'
         ]
     },
     {
@@ -263,6 +314,12 @@ const MAJOR_DESCRIPTIONS = [
             'استعادة البيانات المفقودة والممسوحة وتتبع المعاملات المشفرة',
             'فهم وتطبيق التشريعات السيبرانية المعمول بها أمام الجهات القضائية',
             'التحقيق في الجرائم الإلكترونية مثل الاحتيال والابتزاز وانتهاك الخصوصية'
+        ],
+        graduateSpecsEn: [
+            'Collect and analyze digital evidence from mobile devices, networks, and computers',
+            'Recover deleted or lost data and trace cryptocurrency transactions',
+            'Understand and apply cybercrime legislation in judicial proceedings',
+            'Investigate cybercrimes including fraud, extortion, and privacy breaches'
         ]
     },
     {
@@ -278,6 +335,12 @@ const MAJOR_DESCRIPTIONS = [
             'تطوير وبرمجة محاكاة الواقع الافتراضي والمعزز (VR/AR)',
             'تصميم وبناء الألعاب الإلكترونية الذكية ثلاثية الأبعاد',
             'إتقان مبادئ تفاعل الإنسان مع الحاسوب (Human-Computer Interaction)'
+        ],
+        graduateSpecsEn: [
+            'Design and create static, animated, and interactive 2D/3D computer graphics',
+            'Develop and program Virtual and Augmented Reality (VR/AR) simulations',
+            'Design and build intelligent 3D video games and interactive experiences',
+            'Master Human-Computer Interaction (HCI) principles and user experience'
         ]
     },
     {
@@ -293,6 +356,12 @@ const MAJOR_DESCRIPTIONS = [
             'مهارات برمجية متقدمة بلغات (Python, C++, Java) لتطوير الأنظمة الذكية',
             'برمجة وتطوير الأنظمة الكهروميكانيكية والروبوتات والأتمتة',
             'الالتزام بأخلاقيات الذكاء الاصطناعي والقدرة على العمل في فرق متكاملة'
+        ],
+        graduateSpecsEn: [
+            'Deep understanding of mathematical and statistical foundations for machine learning',
+            'Advanced programming skills in Python, C++, and Java for intelligent systems',
+            'Program and develop electromechanical systems, robotics, and automation',
+            'Uphold AI ethics and collaborate effectively in multidisciplinary teams'
         ]
     }
 ];
@@ -321,7 +390,7 @@ const AcademicPlans = () => {
             facultyEn: 'Faculty of AI',
             name: 'علم البيانات',
             nameEn: 'Data Science',
-            icon: '📊',
+            icon: 'chart',
             image: dataScienceTree,
             pdf: 'https://www.bau.edu.jo/bauar/Colleges/AI/media/101.pdf',
             color: '#2196F3'
@@ -333,7 +402,7 @@ const AcademicPlans = () => {
             facultyEn: 'Faculty of AI',
             name: 'الواقع الافتراضي',
             nameEn: 'Virtual Reality',
-            icon: '🥽',
+            icon: 'vr',
             image: vrTree,
             pdf: 'https://www.bau.edu.jo/bauar/Colleges/AI/media/VR%20Arabic.pdf',
             color: '#9C27B0'
@@ -345,7 +414,7 @@ const AcademicPlans = () => {
             facultyEn: 'Faculty of AI',
             name: 'أمن المعلومات والفضاء الإلكتروني',
             nameEn: 'Cyber Security',
-            icon: '🔒',
+            icon: 'lock',
             image: cyberTree,
             pdf: 'https://www.bau.edu.jo/bauar/Colleges/AI/media/100.pdf',
             color: '#F44336'
@@ -357,7 +426,7 @@ const AcademicPlans = () => {
             facultyEn: 'Faculty of AI',
             name: 'الذكاء الاصطناعي والروبوتات',
             nameEn: 'AI & Robotics',
-            icon: '🤖',
+            icon: 'robot',
             image: aiRoboticsTree,
             pdf: 'https://www.bau.edu.jo/bauar/colleges/ai/media/105.pdf',
             color: '#4CAF50'
@@ -369,7 +438,7 @@ const AcademicPlans = () => {
             facultyEn: 'Faculty of AI',
             name: 'التحقيقات الجنائية الرقمية',
             nameEn: 'Digital Forensics',
-            icon: '🔍',
+            icon: 'search',
             image: forensicsTree,
             pdf: 'https://www.bau.edu.jo/bauar/Colleges/AI/media/102.pdf',
             color: '#FF9800'
@@ -382,7 +451,7 @@ const AcademicPlans = () => {
             facultyEn: 'Prince Abdullah Bin Ghazi Faculty of IT',
             name: 'الرسم الحاسوبي والرسوم المتحركة',
             nameEn: 'Computer Graphics & Animation',
-            icon: '🎨',
+            icon: 'palette',
             image: cgaTreeOld,
             color: '#ec4899',
             status: 'active'
@@ -394,7 +463,7 @@ const AcademicPlans = () => {
             facultyEn: 'Prince Abdullah Bin Ghazi Faculty of IT',
             name: 'علم الحاسوب',
             nameEn: 'Computer Science',
-            icon: '💻',
+            icon: 'computer',
             image: csTreeOld,
             color: '#6366f1',
             status: 'active'
@@ -406,7 +475,7 @@ const AcademicPlans = () => {
             facultyEn: 'Prince Abdullah Bin Ghazi Faculty of IT',
             name: 'نظم المعلومات الحاسوبية',
             nameEn: 'Computer Information Systems (CIS)',
-            icon: '🗄️',
+            icon: 'database',
             image: cisTreeOld,
             color: '#06b6d4',
             status: 'active'
@@ -418,7 +487,7 @@ const AcademicPlans = () => {
             facultyEn: 'Prince Abdullah Bin Ghazi Faculty of IT',
             name: 'هندسة البرمجيات',
             nameEn: 'Software Engineering',
-            icon: '⚙️',
+            icon: 'gear',
             image: seTreeOld,
             color: '#8b5cf6',
             status: 'active'
@@ -434,7 +503,7 @@ const AcademicPlans = () => {
             facultyEn: 'Faculty of AI',
             name: 'أمن المعلومات والفضاء الإلكتروني',
             nameEn: 'Info & Cyber Security',
-            icon: '🛡️',
+            icon: 'shield',
             image: infoSecurityNew,
             color: '#F44336',
             status: 'active'
@@ -446,7 +515,7 @@ const AcademicPlans = () => {
             facultyEn: 'Faculty of AI',
             name: 'علم البيانات',
             nameEn: 'Data Science',
-            icon: '📊',
+            icon: 'chart',
             image: dataScienceNew,
             color: '#2196F3',
             status: 'active'
@@ -458,7 +527,7 @@ const AcademicPlans = () => {
             facultyEn: 'Faculty of AI',
             name: 'التحقيقات الجنائية الرقمية',
             nameEn: 'Digital Forensics',
-            icon: '🔍',
+            icon: 'search',
             image: digitalForensicsNew,
             color: '#FF9800',
             status: 'active'
@@ -470,7 +539,7 @@ const AcademicPlans = () => {
             facultyEn: 'Faculty of AI',
             name: 'الذكاء الاصطناعي والروبوتات',
             nameEn: 'AI & Robotics',
-            icon: '🤖',
+            icon: 'robot',
             image: aiRoboticsNew,
             color: '#4CAF50',
             status: 'active'
@@ -482,7 +551,7 @@ const AcademicPlans = () => {
             facultyEn: 'Faculty of AI',
             name: 'الواقع الافتراضي',
             nameEn: 'Virtual Reality',
-            icon: '🥽',
+            icon: 'vr',
             image: vrTreeNew,
             color: '#9C27B0',
             status: 'active'
@@ -496,8 +565,8 @@ const AcademicPlans = () => {
 
     const openModal = (plan) => {
         if (plan.status === 'construction') {
-            toast(isAr ? 'نعمل حالياً على تحديث هذه الخطة 🛠️' : 'We are currently updating this plan 🛠️', {
-                icon: '🚧',
+            toast(isAr ? 'نعمل حالياً على تحديث هذه الخطة' : 'We are currently updating this plan', {
+                icon: <AcademicPlansIcon name="construction" />,
                 style: {
                     borderRadius: '10px',
                     background: '#333',
@@ -545,14 +614,14 @@ const AcademicPlans = () => {
                     className={`toggle-btn ${planType === 'new' ? 'active' : ''}`}
                     onClick={() => setPlanType('new')}
                 >
-                    <span className="toggle-icon">✨</span>
+                    <span className="toggle-icon"><AcademicPlansIcon name="sparkles" /></span>
                     {isAr ? 'الخطط الجديدة (2025)' : 'New Plans (2025)'}
                 </button>
                 <button
                     className={`toggle-btn ${planType === 'old' ? 'active' : ''}`}
                     onClick={() => setPlanType('old')}
                 >
-                    <span className="toggle-icon">📜</span>
+                    <span className="toggle-icon"><AcademicPlansIcon name="book" /></span>
                     {isAr ? 'الخطط القديمة' : 'Old Plans'}
                 </button>
             </div>
@@ -576,19 +645,19 @@ const AcademicPlans = () => {
                         className={`faculty-tab-btn ${selectedFaculty === 'all' ? 'active' : ''}`}
                         onClick={() => setSelectedFaculty('all')}
                     >
-                        🌟 {isAr ? 'جميع الكليات' : 'All Faculties'}
+                        <AcademicPlansIcon name="grid" /> {isAr ? 'جميع الكليات' : 'All Faculties'}
                     </button>
                     <button
                         className={`faculty-tab-btn ${selectedFaculty === 'ai' ? 'active' : ''}`}
                         onClick={() => setSelectedFaculty('ai')}
                     >
-                        🤖 {isAr ? 'كلية الذكاء الاصطناعي' : 'Faculty of AI'}
+                        <AcademicPlansIcon name="robot" /> {isAr ? 'كلية الذكاء الاصطناعي' : 'Faculty of AI'}
                     </button>
                     <button
                         className={`faculty-tab-btn ${selectedFaculty === 'abdullah_ghazi' ? 'active' : ''}`}
                         onClick={() => setSelectedFaculty('abdullah_ghazi')}
                     >
-                        💻 {isAr ? 'كلية الأمير عبد الله بن غازي لتكنولوجيا المعلومات' : 'Prince Abdullah Bin Ghazi Faculty of IT'}
+                        <AcademicPlansIcon name="computer" /> {isAr ? 'كلية الأمير عبد الله بن غازي لتكنولوجيا المعلومات' : 'Prince Abdullah Bin Ghazi Faculty of IT'}
                     </button>
                 </div>
 
@@ -605,7 +674,7 @@ const AcademicPlans = () => {
                                     {isAr ? plan.facultyAr : plan.facultyEn}
                                 </span>
                             )}
-                            <div className="plan-icon">{plan.icon}</div>
+                            <div className="plan-icon"><AcademicPlansIcon name={plan.icon} /></div>
                             <h3 className="plan-name">{isAr ? plan.name : plan.nameEn}</h3>
                             <p className="plan-name-en">{isAr ? plan.nameEn : plan.name}</p>
 
@@ -619,8 +688,8 @@ const AcademicPlans = () => {
                                 {plan.status === 'construction'
                                     ? (isAr ? 'قريباً' : 'Coming Soon')
                                     : plan.driveFolder
-                                        ? (isAr ? '📂 عرض مجلد Google Drive' : '📂 Open Drive Folder')
-                                        : (t('plans.btn.view') + ' 👁️')}
+                                        ? <><AcademicPlansIcon name="folder" /> {isAr ? 'عرض مجلد Google Drive' : 'Open Drive Folder'}</>
+                                        : <><AcademicPlansIcon name="eye" /> {t('plans.btn.view')}</>}
                             </button>
                         </div>
                     ))}
@@ -634,7 +703,7 @@ const AcademicPlans = () => {
                 <div className="careers-container">
                     <div className="careers-header">
                         <div className="careers-badge">
-                            <span>💼</span> {isAr ? 'دليل سوق العمل والوظائف' : 'Career & Job Guide'}
+                            <AcademicPlansIcon name="briefcase" /> {isAr ? 'دليل سوق العمل والوظائف' : 'Career & Job Guide'}
                         </div>
                         <h2 className="careers-title">
                             {isAr ? 'المهن والفرص الوظيفية المتوقعة خريجي كل تخصص' : 'Expected Careers & Job Roles by Major'}
@@ -653,7 +722,7 @@ const AcademicPlans = () => {
                                 className={`career-tab-btn ${activeCareerTab === 'all' ? 'active' : ''}`}
                                 onClick={() => setActiveCareerTab('all')}
                             >
-                                🌟 {isAr ? 'جميع التخصصات' : 'All Majors'} ({totalCareersCount})
+                                <AcademicPlansIcon name="grid" /> {isAr ? 'جميع التخصصات' : 'All Majors'} ({totalCareersCount})
                             </button>
                             {CAREER_DATA.map(m => (
                                 <button
@@ -662,14 +731,14 @@ const AcademicPlans = () => {
                                     onClick={() => setActiveCareerTab(m.majorId)}
                                     style={{ '--tab-color': m.color }}
                                 >
-                                    <span>{m.icon}</span> {isAr ? m.nameAr : m.nameEn}
+                                    <AcademicPlansIcon name={m.icon} /> {isAr ? m.nameAr : m.nameEn}
                                 </button>
                             ))}
                         </div>
 
                         {/* Search Input */}
                         <div className="career-search-box">
-                            <span className="search-icon">🔍</span>
+                            <span className="search-icon"><AcademicPlansIcon name="search" /></span>
                             <input
                                 type="text"
                                 value={careerSearchQuery}
@@ -685,11 +754,11 @@ const AcademicPlans = () => {
                     {/* Careers Display Grid */}
                     {filteredCareerData.length === 0 ? (
                         <div className="careers-empty-state glass-card">
-                            <span className="empty-icon">🔎</span>
+                            <span className="empty-icon"><AcademicPlansIcon name="search" /></span>
                             <h3>{isAr ? 'لم نثمل على نتائج مطابقة لبحثك' : 'No matching careers found'}</h3>
                             <p>{isAr ? 'جرب البحث بمفردات أخرى أو اختر تخصصاً آخر من القائمة' : 'Try searching with different terms or select another major'}</p>
                             <button className="reset-search-btn" onClick={() => { setCareerSearchQuery(''); setActiveCareerTab('all'); }}>
-                                🔄 {isAr ? 'إعادة إظهار الكل' : 'Reset View'}
+                                <><AcademicPlansIcon name="refresh" /> {isAr ? 'إعادة إظهار الكل' : 'Reset View'}</>
                             </button>
                         </div>
                     ) : (
@@ -698,7 +767,7 @@ const AcademicPlans = () => {
                                 <div key={major.majorId} className="major-careers-card glass-card" style={{ '--major-color': major.color }}>
                                     <div className="major-card-header" style={{ background: major.accentBg }}>
                                         <div className="major-title-group">
-                                            <span className="major-header-icon">{major.icon}</span>
+                                            <span className="major-header-icon"><AcademicPlansIcon name={major.icon} /></span>
                                             <div>
                                                 <h3 className="major-header-title">{isAr ? major.nameAr : major.nameEn}</h3>
                                                 <span className="major-header-sub">{isAr ? major.nameEn : major.nameAr}</span>
@@ -716,8 +785,8 @@ const AcademicPlans = () => {
                                                     #{String(idx + 1).padStart(2, '0')}
                                                 </span>
                                                 <div className="career-titles">
-                                                    <strong className="career-ar">{career.ar}</strong>
-                                                    <span className="career-en">{career.en}</span>
+                                                    <strong className="career-ar">{isAr ? career.ar : career.en}</strong>
+                                                    <span className="career-en">{isAr ? career.en : career.ar}</span>
                                                 </div>
                                                 <span className="career-arrow">✦</span>
                                             </div>
@@ -762,7 +831,7 @@ const AcademicPlans = () => {
                                     <div className="specs-box">
                                         <h4>{isAr ? 'مواصفات وتأهيل الخريجين المكتسبة:' : 'Graduate Specifications & Skills:'}</h4>
                                         <ul>
-                                            {item.graduateSpecs.map((spec, sIdx) => (
+                                            {(isAr ? item.graduateSpecs : (item.graduateSpecsEn || item.graduateSpecs)).map((spec, sIdx) => (
                                                 <li key={sIdx}>{spec}</li>
                                             ))}
                                         </ul>
@@ -791,13 +860,15 @@ const AcademicPlans = () => {
             {selectedPlan && (
                 <div className="modal-overlay" onClick={closeModal}>
                     <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-                        <button className="close-btn" onClick={closeModal}>✕</button>
+                        <button className="close-btn" onClick={closeModal} aria-label={isAr ? 'إغلاق' : 'Close'}>
+                            <AcademicPlansIcon name="close" />
+                        </button>
                         <div className="modal-header">
-                            <span className="modal-icon">{selectedPlan.icon}</span>
+                            <span className="modal-icon"><AcademicPlansIcon name={selectedPlan.icon} /></span>
                             <h2>{isAr ? selectedPlan.name : selectedPlan.nameEn}</h2>
                             <p>{isAr ? selectedPlan.nameEn : selectedPlan.name}</p>
                             <span className="modal-badge">
-                                {planType === 'new' ? '2025 ✨' : 'Old version 📜'}
+                                {planType === 'new' ? '2025' : (isAr ? 'إصدار سابق' : 'Previous version')}
                             </span>
                         </div>
                         <div className="modal-body">
@@ -817,7 +888,7 @@ const AcademicPlans = () => {
                                         className="drive-folder-btn"
                                         onClick={(e) => e.stopPropagation()}
                                     >
-                                        📂 {isAr ? 'فتح مجلد الخطة الشجرية على Google Drive' : 'Open Tree Plan Folder on Google Drive'} ↗
+                                        <AcademicPlansIcon name="folder" /> {isAr ? 'فتح مجلد الخطة الشجرية على Google Drive' : 'Open Tree Plan Folder on Google Drive'} <AcademicPlansIcon name="external" />
                                     </a>
                                 )}
                                 {selectedPlan.image && (
@@ -849,7 +920,7 @@ const AcademicPlans = () => {
                                         className="pdf-btn"
                                         onClick={(e) => e.stopPropagation()}
                                     >
-                                        📄 {isAr ? 'الخطة التفصيلية (PDF)' : 'Detailed Plan (PDF)'}
+                                        <AcademicPlansIcon name="file" /> {isAr ? 'الخطة التفصيلية (PDF)' : 'Detailed Plan (PDF)'}
                                     </a>
                                 )}
                             </div>

@@ -2,13 +2,7 @@
  * Study AI Service - AI-Powered Study Tools for Makanak Platform
  * Uses Groq API (same as Nashmi) to generate study materials
  */
-import Groq from "groq-sdk";
-
-const apiKey = (import.meta.env.VITE_GROQ_API_KEY || "").trim();
-
-const groq = apiKey
-    ? new Groq({ apiKey, dangerouslyAllowBrowser: true })
-    : null;
+import { isAiBackendConfigured, requestGroqCompletion } from './aiBackend';
 
 const MODEL = "llama-3.3-70b-versatile";
 
@@ -205,8 +199,8 @@ ${text.slice(0, 6000)}
 // ─── Main Generator Function ───────────────────────────────────────────────
 
 export const generateStudyMaterial = async ({ text, language, outputType, questionCount = 10, questionType = 'mcq' }) => {
-    if (!groq) {
-        return { error: 'API_KEY_MISSING' };
+    if (!isAiBackendConfigured()) {
+        return { error: 'AI_BACKEND_UNCONFIGURED' };
     }
     if (!text || text.trim().length < 50) {
         return { error: 'TEXT_TOO_SHORT' };
@@ -226,16 +220,16 @@ export const generateStudyMaterial = async ({ text, language, outputType, questi
             setTimeout(() => reject(new Error('TIMEOUT')), 30000)
         );
 
-        const request = groq.chat.completions.create({
+        const request = requestGroqCompletion({
             messages: [{ role: 'user', content: prompt }],
             model: MODEL,
             temperature: 0.4,
-            max_tokens: 4000,
-            response_format: { type: 'json_object' },
+            maxTokens: 4000,
+            responseFormat: 'json',
         });
 
         const completion = await Promise.race([request, timeout]);
-        const raw = completion.choices[0]?.message?.content || '{}';
+        const raw = completion.text || '{}';
         const parsed = JSON.parse(raw);
         return { success: true, data: parsed, type: outputType };
 

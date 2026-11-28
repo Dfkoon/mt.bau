@@ -119,7 +119,7 @@ export const coursesData = {
         },
         {
             id: 2,
-            name: 'المفاهيم الاقتصادي',
+            name: 'المفاهيم الاقتصادية',
             nameEn: 'Economic Concepts',
             icon: '📊',
             files: {
@@ -198,7 +198,7 @@ export const coursesData = {
         },
         {
             id: 10,
-            name: 'السلام المروري',
+            name: 'السلامة المرورية',
             nameEn: 'Traffic Safety',
             icon: '🚦',
             files: {
@@ -210,7 +210,7 @@ export const coursesData = {
     mandatoryCollege: [
         {
             id: 1,
-            name: 'مهارات حاسوب (2) لطلبة الكليات العلميةةة',
+            name: 'مهارات حاسوب (2) لطلبة الكليات العلمية',
             nameEn: 'Computer Skills (2) for Scientific Colleges',
             icon: '💻',
             files: {
@@ -330,7 +330,7 @@ export const coursesData = {
     ai_df_mandatory: [
         {
             id: 'df_recovery',
-            name: 'استعاد بيانات',
+            name: 'استعادة بيانات',
             nameEn: 'Data Recovery',
             icon: '♻️',
             files: {
@@ -358,7 +358,7 @@ export const coursesData = {
         },
         {
             id: 'df_justice',
-            name: 'التحقيقات الجنائي الرقمي والعدال الجنائي',
+            name: 'التحقيقات الجنائية الرقمية والعدالة الجنائية',
             nameEn: 'Digital Forensics and Criminal Justice',
             icon: '⚖️',
             files: {
@@ -367,7 +367,7 @@ export const coursesData = {
         },
         {
             id: 'df_scene',
-            name: 'تحقيقات في موقع الجريم',
+            name: 'تحقيقات في موقع الجريمة',
             nameEn: 'Crime Scene Forensics',
             icon: '🚨',
             files: {
@@ -376,7 +376,7 @@ export const coursesData = {
         },
         {
             id: 'df_network',
-            name: 'التحقيقات الجنائي في الشبكات',
+            name: 'التحقيقات الجنائية في الشبكات',
             nameEn: 'Network Forensics',
             icon: '🌐',
             files: {
@@ -385,7 +385,7 @@ export const coursesData = {
         },
         {
             id: 'df_national_cyber_laws',
-            name: 'القوانين الوطني للجرائم الإلكتروني',
+            name: 'القوانين الوطنية للجرائم الإلكترونية',
             nameEn: 'National Cybercrime Laws',
             icon: '⚖️',
             files: {
@@ -394,7 +394,7 @@ export const coursesData = {
         },
         {
             id: 'df_threats',
-            name: 'التهديدات الأمني ومكافحتها',
+            name: 'التهديدات الأمنية ومكافحتها',
             nameEn: 'Security Threats and Countermeasures',
             icon: '⚠️',
             files: {
@@ -403,14 +403,14 @@ export const coursesData = {
         },
         {
             id: 'df_os',
-            name: 'نظم تشغيل للتحقيقات الجنائي',
+            name: 'نظم تشغيل للتحقيقات الجنائية',
             nameEn: 'Operating Systems for Digital Forensics',
             icon: '🖥️',
             files: {
                 slides: 'https://drive.google.com/drive/folders/14u8_FOxuJH7EgyKZs5ticMsUCUnBtjHW?usp=drive_link'
             }
         },
-        // --- مواد متطلب تخصص إجباري لجميع التخصصات ---
+        // --- مواد مشتركة ستُنقل لقسمها وفق الخطط ---
         {
             id: 'shared_logic',
             name: 'تصميم المنطق الرقمي',
@@ -470,7 +470,7 @@ export const coursesData = {
         },
         {
             id: 'shared_ml',
-            name: 'تعلم الآل',
+            name: 'تعلم الآلة',
             nameEn: 'Machine Learning',
             icon: '🤖',
             files: {
@@ -486,7 +486,7 @@ export const coursesData = {
     ai_df_elective: [
         {
             id: 'df_audit',
-            name: 'تدقيق والذكاء السيبراني',
+            name: 'التدقيق والذكاء السيبراني',
             nameEn: 'Auditing and Cyber Intelligence',
             icon: '🔍',
             files: {
@@ -495,7 +495,7 @@ export const coursesData = {
         },
         {
             id: 'df_it_crimes',
-            name: 'جرائم التكنولوجيا المعلومات',
+            name: 'جرائم تكنولوجيا المعلومات',
             nameEn: 'IT Crimes',
             icon: '💻',
             files: {
@@ -506,21 +506,21 @@ export const coursesData = {
         },
         {
             id: 'df_penal',
-            name: 'قانون العقوبات قسم العام',
+            name: 'قانون العقوبات - القسم العام',
             nameEn: 'General Penal Code',
             icon: '⚖️',
             files: {}
         },
         {
             id: 'df_data_sec_forensics',
-            name: 'التحقيقات الجنائي لقواعد أمن البيانات',
+            name: 'التحقيقات الجنائية لقواعد وأمن البيانات',
             nameEn: 'Data Security Forensics',
             icon: '🗄️',
             files: {}
         },
         {
             id: 'df_law',
-            name: 'مدل الى علم القانون',
+            name: 'مدخل إلى علم القانون',
             nameEn: 'Introduction to Law',
             icon: '📚',
             files: {
@@ -529,7 +529,7 @@ export const coursesData = {
         },
         {
             id: 'biometrics_security',
-            name: 'أمن وقياسات بيولوجي',
+            name: 'أمن وقياسات بيولوجية',
             nameEn: 'Biometrics and Security',
             icon: '👁️',
             files: {
@@ -553,7 +553,7 @@ export const coursesData = {
         },
         {
             id: 'cyber_crypto',
-            name: 'أساسيات تشفير',
+            name: 'أساسيات التشفير',
             nameEn: 'Cryptography Fundamentals',
             icon: '🔑',
             files: {
@@ -566,7 +566,7 @@ export const coursesData = {
         },
         {
             id: 'cyber_risk_mgmt',
-            name: 'إدار ماطر',
+            name: 'إدارة المخاطر',
             nameEn: 'Risk Management',
             icon: '📉',
             files: {
@@ -576,7 +576,7 @@ export const coursesData = {
         },
         {
             id: 'cyber_net_sec',
-            name: 'أمن شبكات',
+            name: 'أمن الشبكات',
             nameEn: 'Network Security',
             icon: '🔒',
             files: {
@@ -589,7 +589,7 @@ export const coursesData = {
         },
         {
             id: 'cyber_forensics',
-            name: 'التحقيقات الجنائي الرقمي',
+            name: 'التحقيقات الجنائية الرقمية',
             nameEn: 'Digital Forensics',
             icon: '🔍',
             files: {
@@ -616,7 +616,7 @@ export const coursesData = {
         { id: 'cyber_networks2', name: 'شبكات حاسوب (2)', nameEn: 'Computer Networks (2)', icon: '🌐', files: {} },
         {
             id: 'cyber_law_ethics',
-            name: 'قانون وألاقيات الفضاء الإلكتروني',
+            name: 'قانون وأخلاقيات الفضاء الإلكتروني',
             nameEn: 'Cyber Law and Ethics',
             icon: '⚖️',
             files: {
@@ -639,7 +639,7 @@ export const coursesData = {
         },
         {
             id: 'cyber_os_eng',
-            name: 'نظم تشغيل الهندس',
+            name: 'نظم تشغيل الهندسة',
             nameEn: 'Operating Systems for Engineering',
             icon: '⚙️',
             files: {
@@ -650,7 +650,7 @@ export const coursesData = {
                 video2: 'https://t.me/introtoai1/95'
             }
         },
-        // --- مواد متطلب تخصص إجباري لجميع التخصصات ---
+        // --- مواد مشتركة ستُنقل لقسمها وفق الخطط ---
         {
             id: 'shared_logic',
             name: 'تصميم المنطق الرقمي',
@@ -710,7 +710,7 @@ export const coursesData = {
         },
         {
             id: 'shared_ml',
-            name: 'تعلم الآل',
+            name: 'تعلم الآلة',
             nameEn: 'Machine Learning',
             icon: '🤖',
             files: {
@@ -738,9 +738,9 @@ export const coursesData = {
         },
         {
             id: 'cyber_intel',
-            name: 'استبارات',
+            name: 'استخبارات سيبرانية',
             nameEn: 'Cyber Intelligence',
-            icon: 'gf',
+            icon: '🕵️',
             files: {
                 pdf: 'https://drive.google.com/drive/folders/1Sm2tjdqrHYw9cX7xVrHj1JtRqPyL9glS?usp=drive_link',
                 summary: 'https://drive.google.com/drive/folders/1ZFYzgghCubIyuTCik-q-pF0x44jsN35S?usp=drive_link'
@@ -748,9 +748,9 @@ export const coursesData = {
         },
         {
             id: 'cyber_cloud',
-            name: 'أمن الحوسب السحابي',
+            name: 'أمن الحوسبة السحابية',
             nameEn: 'Cloud Computing Security',
-            icon: 'gf',
+            icon: '☁️',
             files: {
                 pdf: 'https://drive.google.com/drive/folders/1FubBbmxLTYsc57YAqisbPzgfhGfoGfEW?usp=drive_link',
                 summary: 'https://drive.google.com/drive/folders/1pTPAxXqyxd98Qea-cxk_JKYsHqLSXbQ8?usp=drive_link',
@@ -761,7 +761,7 @@ export const coursesData = {
             id: 'cyber_web',
             name: 'أمن الويب',
             nameEn: 'Web Security',
-            icon: 'gf',
+            icon: '🛡️',
             files: {
                 pdf: 'https://drive.google.com/drive/folders/1SieomnTMzjgHn0R7JOjI37q_FDrjVb_g?usp=drive_link',
                 summary: 'https://drive.google.com/drive/folders/1FaLLQDBfTWUP7BMgYVAMaOMTmymbc2Rb?usp=drive_link'
@@ -771,16 +771,16 @@ export const coursesData = {
             id: 'cyber_adv_enc',
             name: 'تشفير متقدم',
             nameEn: 'Advanced Encryption',
-            icon: 'gf',
+            icon: '🔐',
             files: {
                 pdf: 'https://drive.google.com/drive/folders/16SPKafFg6fgD_L8KuOeWfvLUiYjfERaj?usp=drive_link'
             }
         },
         {
             id: 'cyber_policy',
-            name: 'تصميم وتحليل السياسيات',
+            name: 'تصميم وتحليل السياسات',
             nameEn: 'Policy Design and Analysis',
-            icon: 'gf',
+            icon: '📋',
             files: {
                 pdf: 'https://drive.google.com/drive/folders/1AIk2LHXS4bFw2UYhKuoIZJDwi5BtSDsK?usp=drive_link',
                 pdf2: 'https://drive.google.com/drive/folders/1rXqbniQJ-znIbR7L-HwaPOd-gc46bscc?usp=drive_link',
@@ -791,7 +791,7 @@ export const coursesData = {
             id: 'cyber_sys_analysis',
             name: 'تصميم وتحليل نظم',
             nameEn: 'Systems Analysis and Design',
-            icon: 'gf',
+            icon: '📊',
             files: {
                 book: 'https://drive.google.com/drive/folders/1Hr3_2Kq6LRANoAmwDzXu-Iz5wmX-Zsc3?usp=drive_link',
                 summary: 'https://drive.google.com/drive/folders/1HbPvdrlEMRXHWGu8qLTWAz9shYljiQgo?usp=drive_link',
@@ -802,7 +802,7 @@ export const coursesData = {
 
     // 3. AI & Robotics (AI_Robo)
     ai_robo_mandatory: [
-        // --- مواد متطلب تخصص إجباري لجميع التخصصات ---
+        // --- مواد مشتركة ستُنقل لقسمها وفق الخطط ---
         {
             id: 'shared_logic',
             name: 'تصميم المنطق الرقمي',
@@ -862,7 +862,7 @@ export const coursesData = {
         },
         {
             id: 'shared_ml',
-            name: 'تعلم الآل',
+            name: 'تعلم الآلة',
             nameEn: 'Machine Learning',
             icon: '🤖',
             files: {
@@ -905,7 +905,7 @@ export const coursesData = {
                 pdf: 'https://drive.google.com/drive/folders/17DxuxkT399lsoqaz44aFqoV5tuU_kO4r?usp=sharing'
             }
         },
-        // --- مواد متطلب تخصص إجباري لجميع التخصصات (ما عدا تحليل وتصميم وخوارزميات) ---
+        // --- مواد مشتركة ستُنقل لقسمها وفق الخطط ---
         {
             id: 'shared_logic',
             name: 'تصميم المنطق الرقمي',
@@ -951,7 +951,7 @@ export const coursesData = {
         },
         {
             id: 'shared_ml',
-            name: 'تعلم الآل',
+            name: 'تعلم الآلة',
             nameEn: 'Machine Learning',
             icon: '🤖',
             files: {
@@ -976,21 +976,21 @@ export const coursesData = {
         },
         {
             id: 'ds_bigdata_trends',
-            name: 'تحليل وميول بيانات ضم',
+            name: 'تحليل وميول البيانات الضخمة',
             nameEn: 'Big Data Analysis & Trends',
             icon: '📈',
             files: { pdf: 'https://drive.google.com/drive/folders/1gRGLEP0A033TDZm6WmrDHpDae2XK3xfT?usp=drive_link', slides: 'https://drive.google.com/drive/folders/1gRGLEP0A033TDZm6WmrDHpDae2XK3xfT?usp=drive_link' }
         },
         {
             id: 'ds_bigdata',
-            name: 'تحليل بيانات ضم',
+            name: 'تحليل البيانات الضخمة',
             nameEn: 'Big Data Analysis',
             icon: '📊',
             files: { pdf: 'https://drive.google.com/drive/folders/1zVd6H6n4_EPOMIvLOOtb6stkRk6mJi4m?usp=drive_link', slides: 'https://drive.google.com/drive/folders/1zVd6H6n4_EPOMIvLOOtb6stkRk6mJi4m?usp=drive_link' }
         },
         {
             id: 'ds_cv',
-            name: 'الرؤي بالحاسوب',
+            name: 'الرؤية بالحاسوب',
             nameEn: 'Computer Vision',
             icon: '👁️',
             files: { pdf: 'https://drive.google.com/drive/folders/1mMkGcqKEuNwb1V5KyByAHaxqNiY6HJW4?usp=drive_link', slides: 'https://drive.google.com/drive/folders/1mMkGcqKEuNwb1V5KyByAHaxqNiY6HJW4?usp=drive_link' }
@@ -998,7 +998,7 @@ export const coursesData = {
 
         {
             id: 'ds_iot',
-            name: 'انترنت الأشياء (د. عبد الودود)',
+            name: 'إنترنت الأشياء (د. عبد الودود)',
             nameEn: 'Internet of Things (Dr. Abdelwadood)',
             icon: '🌐',
             files: { pdf: 'https://drive.google.com/drive/folders/1d8piAhSG3YxV6AzB-E0TMwXeaoCXtotY?usp=drive_link', slides: 'https://drive.google.com/drive/folders/1d8piAhSG3YxV6AzB-E0TMwXeaoCXtotY?usp=drive_link' }
@@ -1007,10 +1007,10 @@ export const coursesData = {
             id: 'ds_pattern',
             name: 'التعرف على الأنماط (د. وفاء)',
             nameEn: 'Pattern Recognition (Dr. Wafaa)',
-            icon: '',
+            icon: '🎯',
             files: { pdf: 'https://drive.google.com/drive/folders/1anTq3RMi-w6QbNTwBFRbgX-6jLIJ7vtw?usp=drive_link', slides: 'https://drive.google.com/drive/folders/1anTq3RMi-w6QbNTwBFRbgX-6jLIJ7vtw?usp=drive_link' }
         },
-        // --- مواد متطلب تخصص إجباري لجميع التخصصات ---
+        // --- مواد مشتركة ستُنقل لقسمها وفق الخطط ---
         {
             id: 'shared_logic',
             name: 'تصميم المنطق الرقمي',
@@ -1070,7 +1070,7 @@ export const coursesData = {
         },
         {
             id: 'shared_ml',
-            name: 'تعلم الآل',
+            name: 'تعلم الآلة',
             nameEn: 'Machine Learning',
             icon: '🤖',
             files: {
@@ -1083,17 +1083,18 @@ export const coursesData = {
         }
     ],
     ai_ds_elective: [
-        { id: 'ds_cloud', name: 'حوسب سحابي', nameEn: 'Cloud Computing', icon: 'gf', files: { slides: 'https://drive.google.com/drive/folders/1usq5iAYZkSLOZ1CP-dS-0Mal8a_VpSrZ?usp=share_link' } },
-        { id: 'ds_ir', name: 'نظم استرجاع معلومات', nameEn: 'Information Retrieval Systems', icon: 'gf', files: { slides: 'https://drive.google.com/drive/folders/1-Ai9ihdYjV8GEUyTeRFkrbSY2bsXlBOz?usp=drive_link', video: 'https://www.youtube.com/watch?v=kNkCfaH2rxc&list=PLaZQkZp6WhWwoDuD6pQCmgVyDbUWl_ZUi' } },
-        { id: 'ds_dw', name: 'مازن بيانات', nameEn: 'Data Warehouses', icon: 'gf', files: { slides: 'https://drive.google.com/drive/folders/1l-aTKhnZr0EBoGR0HnSn5KnFn4yLr1Zl?usp=drive_link', slides2: 'https://drive.google.com/drive/folders/1ybK1XXxWmuX85V7ZwzuLT78WLzT2x27m' } },
-        { id: 'ds_mining', name: 'تنقيب بيانات', nameEn: 'Data Mining', icon: 'gf', files: { slides: 'https://drive.google.com/drive/folders/1CvJToXy2DPQnLbe-dULiZlIFXTtVam2Q' } },
-        { id: 'ds_analysis', name: 'تحليل بيانات', nameEn: 'Data Analysis', icon: 'gf', files: {} }
+        { id: 'ds_cloud', name: 'حوسبة سحابية', nameEn: 'Cloud Computing', icon: '☁️', files: { slides: 'https://drive.google.com/drive/folders/1usq5iAYZkSLOZ1CP-dS-0Mal8a_VpSrZ?usp=share_link' } },
+        { id: 'ds_ir', name: 'نظم استرجاع معلومات', nameEn: 'Information Retrieval Systems', icon: '🔍', files: { slides: 'https://drive.google.com/drive/folders/1-Ai9ihdYjV8GEUyTeRFkrbSY2bsXlBOz?usp=drive_link', video: 'https://www.youtube.com/watch?v=kNkCfaH2rxc&list=PLaZQkZp6WhWwoDuD6pQCmgVyDbUWl_ZUi' } },
+        { id: 'ds_dw', name: 'مخازن بيانات', nameEn: 'Data Warehouses', icon: '🗄️', files: { slides: 'https://drive.google.com/drive/folders/1l-aTKhnZr0EBoGR0HnSn5KnFn4yLr1Zl?usp=drive_link', slides2: 'https://drive.google.com/drive/folders/1ybK1XXxWmuX85V7ZwzuLT78WLzT2x27m' } },
+        { id: 'ds_mining', name: 'تنقيب بيانات', nameEn: 'Data Mining', icon: '⛏️', files: { slides: 'https://drive.google.com/drive/folders/1CvJToXy2DPQnLbe-dULiZlIFXTtVam2Q' } },
+        { id: 'ds_analysis', name: 'تحليل بيانات', nameEn: 'Data Analysis', icon: '📊', files: {} }
     ],
+    ai_common_mandatory: [],
 
     supportingSciences: [
         {
             id: 1,
-            name: 'هياكل الرياضيات المنفصلةة',
+            name: 'هياكل الرياضيات المنفصلة',
             nameEn: 'Discrete Mathematics',
             icon: '🔢',
             files: {
@@ -1118,7 +1119,7 @@ export const coursesData = {
         },
         {
             id: 3,
-            name: 'مبادئ تحليل الوسطي',
+            name: 'مبادئ التحليل الوسيط',
             nameEn: 'Principles of Intermediate Analysis',
             icon: '📈',
             files: {
@@ -1129,7 +1130,7 @@ export const coursesData = {
         },
         {
             id: 4,
-            name: 'مقدمة في نظري الأعداد',
+            name: 'مقدمة في نظرية الأعداد',
             nameEn: 'Introduction to Number Theory',
             icon: '🔢',
             files: {
@@ -1142,9 +1143,9 @@ export const coursesData = {
         },
         {
             id: 5,
-            name: 'مبادئ تحليل عددي',
+            name: 'مبادئ التحليل العددي',
             nameEn: 'Numerical Analysis Principles',
-            icon: '',
+            icon: '🧮',
             files: {
                 book: 'https://drive.google.com/drive/folders/1REa44WPeQ27sD185Xwj5O_O5r0u-Plm-',
                 pdf: 'https://drive.google.com/drive/folders/1GnRbqFcMHOKPyDl-7WWv-DD5ANZrRS6s',
@@ -1206,7 +1207,7 @@ export const coursesData = {
         },
         {
             id: 5,
-            name: 'مختبر تعلم الآل',
+            name: 'مختبر تعلم الآلة',
             nameEn: 'Machine Learning Lab',
             icon: '🤖',
             files: {
@@ -1218,7 +1219,7 @@ export const coursesData = {
         },
         {
             id: 6,
-            name: 'مختبر استعاد بيانات',
+            name: 'مختبر استعادة بيانات',
             nameEn: 'Data Recovery Lab',
             icon: '♻️',
             specialization: 'df',
@@ -1304,8 +1305,8 @@ export const coursesData = {
 
     // --- Prince Abdullah bin Ghazi Faculty for ICT (IT) ---
     it_mandatoryCollege: [
-        { id: 101, name: 'برمجة مرئي', nameEn: 'Visual Programming', icon: '🖼️', files: {} },
-        { id: 102, name: 'نظم معلومات إداري', nameEn: 'Management Information Systems', icon: '📂', files: {} }
+        { id: 101, name: 'برمجة مرئية', nameEn: 'Visual Programming', icon: '🖼️', files: {} },
+        { id: 102, name: 'نظم معلومات إدارية', nameEn: 'Management Information Systems', icon: '📂', files: {} }
     ],
 
     // Computer Science Mandatory Specialization
@@ -1324,7 +1325,7 @@ export const coursesData = {
         },
         { 
             id: 'cs_theory', 
-            name: 'النظريه الإحتسابيه والأتمته', 
+            name: 'النظرية الاحتسابية والأتمتة',
             nameEn: 'Theory of Computation and Automata', 
             icon: '♾️', 
             files: { 
@@ -1339,7 +1340,7 @@ export const coursesData = {
         { 
             id: 'cs_sec', 
             name: 'أمن الحاسوب والشبكات', 
-            nameEn: 'Computer and network security', 
+            nameEn: 'Computer and Network Security',
             icon: '🛡️', 
             files: { 
                 slides: 'https://drive.google.com/drive/folders/1wtSxKQGpnF4fy0fiyfLxTgrFq3WMjGpk',
@@ -1350,7 +1351,7 @@ export const coursesData = {
         { 
             id: 'cs_systems', 
             name: 'تحليل وتصميم النظم', 
-            nameEn: 'System design and analysis', 
+            nameEn: 'System Design and Analysis',
             icon: '📊', 
             files: { 
                 questions: 'https://drive.google.com/drive/folders/1HGZXr-nhUfROZDe3GE_GihONQdBQ0Ut3',
@@ -1362,8 +1363,8 @@ export const coursesData = {
         },
         { 
             id: 'cs_compilers', 
-            name: 'تصميم المترجمات ولغات البرمج', 
-            nameEn: 'Design compilers and programming languages', 
+            name: 'تصميم المترجمات ولغات البرمجة',
+            nameEn: 'Compilers Design and Programming Languages',
             icon: '⚙️', 
             files: { 
                 questions: 'https://drive.google.com/drive/folders/1ShIOTTzEvP4aaM7_9aNFOeVq4d25diwU',
@@ -1376,7 +1377,7 @@ export const coursesData = {
         },
         { 
             id: 'cs_embedded', 
-            name: 'تصميم وتنظيم الأنظم المدمج', 
+            name: 'تصميم وتنظيم الأنظمة المدمجة',
             nameEn: 'Embedded Systems Design and Organization', 
             icon: '📟', 
             files: { 
@@ -1390,8 +1391,8 @@ export const coursesData = {
         },
         { 
             id: 'cs_wireless', 
-            name: 'شبكات الحاسوب اللاسلكيه', 
-            nameEn: 'wireless computer networks', 
+            name: 'شبكات الحاسوب اللاسلكية',
+            nameEn: 'Wireless Computer Networks',
             icon: '📡', 
             files: { 
                 questions: 'https://drive.google.com/drive/folders/1QE1O7I8--dSnzAVJgJcxdOWox8rVX-dA',
@@ -1403,7 +1404,7 @@ export const coursesData = {
         },
         { 
             id: 'cs_arch', 
-            name: 'معماري الحاسوب', 
+            name: 'معمارية الحاسوب',
             nameEn: 'Computer Architecture', 
             icon: '🏛️', 
             files: { 
@@ -1417,8 +1418,8 @@ export const coursesData = {
         },
         { 
             id: 'cs_modern_se', 
-            name: 'هندس برمجيات حديث', 
-            nameEn: 'Modern software engineering', 
+            name: 'هندسة برمجيات حديثة',
+            nameEn: 'Modern Software Engineering',
             icon: '🏗️', 
             files: { 
                 questions: 'https://drive.google.com/drive/folders/1ozi2v66XT8ZiztMP62SACJ5ACP7tlLlO',
@@ -1433,7 +1434,7 @@ export const coursesData = {
     it_cs_elective: [
         { 
             id: 'cs_cloud', 
-            name: 'الحوسبه السحابيه', 
+            name: 'الحوسبة السحابية',
             nameEn: 'Cloud Computing (Huawei)', 
             icon: '☁️', 
             files: { 
@@ -1445,7 +1446,7 @@ export const coursesData = {
         },
         { 
             id: 'cs_adv_ai', 
-            name: 'الذكاء الاصطناعي المتقدم وتعلم الآلةه', 
+            name: 'الذكاء الاصطناعي المتقدم وتعلم الآلة',
             nameEn: 'Advanced AI & ML', 
             icon: '🤖', 
             files: { 
@@ -1456,7 +1457,7 @@ export const coursesData = {
         },
         { 
             id: 'cs_multimedia', 
-            name: 'الوسائط المتعدده', 
+            name: 'الوسائط المتعددة',
             nameEn: 'Multimedia', 
             icon: '🎨', 
             files: { 
@@ -1468,7 +1469,7 @@ export const coursesData = {
         },
         { 
             id: 'cs_db2', 
-            name: 'تصميم وإدار قواعد البيانات ٢', 
+            name: 'تصميم وإدارة قواعد البيانات (2)',
             nameEn: 'DB Design & Management 2', 
             icon: '🗄️', 
             files: { 
@@ -1478,8 +1479,8 @@ export const coursesData = {
         },
         { 
             id: 'cs_ml', 
-            name: 'تعلم الآلةه', 
-            nameEn: 'Machine learning', 
+            name: 'تعلم الآلة',
+            nameEn: 'Machine Learning',
             icon: '🤖', 
             files: { 
                 slides: 'https://drive.google.com/drive/folders/1WCKuiO22Kj7L3KLtSU1iR6iFQWHVqs6x',
@@ -1489,7 +1490,7 @@ export const coursesData = {
         { 
             id: 'cs_image', 
             name: 'معالجة الصور والرؤية الرقمية', 
-            nameEn: 'Image processing and digital vision', 
+            nameEn: 'Image Processing and Digital Vision',
             icon: '👁️', 
             files: { 
                 questions: 'https://drive.google.com/drive/folders/1g9w241HWMqH2NDrJI1N_zl9Au2LdF3hE',
@@ -1502,7 +1503,7 @@ export const coursesData = {
         { 
             id: 'cs_topics', 
             name: 'مواضيع في علم الحاسوب', 
-            nameEn: 'Topics in computer science', 
+            nameEn: 'Topics in Computer Science',
             icon: '📚', 
             files: { 
                 questions: 'https://drive.google.com/drive/folders/1gYrIIrFDLtFmRs_qmRIHS8iBBVySb724',
@@ -1514,20 +1515,20 @@ export const coursesData = {
     ],
 
     it_common: [
-        { id: 'it_vp', name: 'البرمجي المرئي للأجهز الذكي (Android)', nameEn: 'Visual Programming for Smart Devices (Android)', icon: '📱', files: { link: 'https://drive.google.com/drive/folders/14xWanFDrv0bzVy5W-JZ5U0826PmmO9mD' } },
-        { id: 'it_seop', name: 'البرمجة الموجه لهندس البرمجيات', nameEn: 'Software Engineering Oriented Programming', icon: '💻', files: { link: 'https://drive.google.com/drive/folders/1hqolyGKcWg6A4UQDHsE_h0Pe6MUjnks6' } },
+        { id: 'it_vp', name: 'البرمجة المرئية للأجهزة الذكية (Android)', nameEn: 'Visual Programming for Smart Devices (Android)', icon: '📱', files: { link: 'https://drive.google.com/drive/folders/14xWanFDrv0bzVy5W-JZ5U0826PmmO9mD' } },
+        { id: 'it_seop', name: 'البرمجة الموجهة لهندسة البرمجيات', nameEn: 'Software Engineering Oriented Programming', icon: '💻', files: { link: 'https://drive.google.com/drive/folders/1hqolyGKcWg6A4UQDHsE_h0Pe6MUjnks6' } },
         { id: 'it_java', name: 'البرمجة بلغة جافا', nameEn: 'Java Programming', icon: '☕', files: { link: 'https://drive.google.com/drive/folders/1JlIgreD_q6FxLpbSwJIth53d9l_lLSLD' } },
         { id: 'it_dig_logic', name: 'المنطق الرقمي', nameEn: 'Digital Logic', icon: '🔢', files: { link: 'https://drive.google.com/drive/folders/1aCH9nAOFgo0_PYWaOLTguM3e_ElKIolC' } },
-        { id: 'it_web', name: 'برمجة تطبيقات الانترنت', nameEn: 'Internet Application Programming (Web)', icon: '🌐', files: { link: 'https://drive.google.com/drive/folders/1XWbawq_YnOXAsnyw_YM5FJigITsq6GgM' } },
-        { id: 'it_algo', name: 'تحليل وتصميم الخوارزميات', nameEn: 'Analysis and Design of Algorithms', icon: '', files: { link: 'https://drive.google.com/drive/folders/1NWyuxqjIuWleQbPRvo2IKG_jG1slGX__' } },
+        { id: 'it_web', name: 'برمجة تطبيقات الإنترنت', nameEn: 'Internet Application Programming (Web)', icon: '🌐', files: { link: 'https://drive.google.com/drive/folders/1XWbawq_YnOXAsnyw_YM5FJigITsq6GgM' } },
+        { id: 'it_algo', name: 'تحليل وتصميم الخوارزميات', nameEn: 'Analysis and Design of Algorithms', icon: '🔢', files: { link: 'https://drive.google.com/drive/folders/1NWyuxqjIuWleQbPRvo2IKG_jG1slGX__' } },
         { id: 'it_cis_dig_logic', name: 'تحليل وتصميم المنطق الرقمي (CIS)', nameEn: 'Digital Logic Analysis and Design (CIS)', icon: '🔧', files: { link: 'https://drive.google.com/drive/folders/1V3HL-CHf9xWQvxNnUueCWDEBjyXDGiGF' } },
-        { id: 'it_db1', name: 'تصميم وإدار قواعد البيانات ١', nameEn: 'Database Design and Management 1', icon: '🗄️', files: { link: 'https://drive.google.com/drive/folders/1T-9SAFHdRnzaXq0HipJ2d0lmWFNtu3pO' } },
+        { id: 'it_db1', name: 'تصميم وإدارة قواعد البيانات (1)', nameEn: 'Database Design and Management 1', icon: '🗄️', files: { link: 'https://drive.google.com/drive/folders/1T-9SAFHdRnzaXq0HipJ2d0lmWFNtu3pO' } },
         { id: 'it_net_principles', name: 'مبادئ شبكات الحاسوب', nameEn: 'Computer Networking Principles', icon: '🔗', files: { link: 'https://drive.google.com/drive/folders/16hJ9pIK8M14_aLNMh8KrnIpOqU4wBEW5' } },
         { id: 'it_os_principles', name: 'مبادئ نظم التشغيل', nameEn: 'Operating Systems Principles', icon: '🖥️', files: { link: 'https://drive.google.com/drive/folders/1RFWszBMzvqkEm0Z8bgNDSjMxN1jdB5__' } },
-        { id: 'it_android_lab', name: 'مختبر البرمجة المرئي للأجهز الذكي (Android Lab)', nameEn: 'Android Programming Lab', icon: '🧪', files: { link: 'https://drive.google.com/drive/folders/1ZvoA5eGYuH3JyeZNOvc6lFqpyV0Vmr03' } },
+        { id: 'it_android_lab', name: 'مختبر البرمجة المرئية للأجهزة الذكية (Android Lab)', nameEn: 'Android Programming Lab', icon: '🧪', files: { link: 'https://drive.google.com/drive/folders/1ZvoA5eGYuH3JyeZNOvc6lFqpyV0Vmr03' } },
         { id: 'it_java_lab', name: 'مختبر البرمجة بلغة جافا', nameEn: 'Java Programming Lab', icon: '☕', files: { link: 'https://drive.google.com/drive/folders/1z_4Q3jQMAdbltJpBatnqvwxOx1d9Guqd' } },
         { id: 'it_dig_logic_lab', name: 'مختبر المنطق الرقمي', nameEn: 'Digital Logic Lab', icon: '🔌', files: { link: 'https://drive.google.com/drive/folders/1esQzEGygqYqTcw4RTk6PebdxR4mHzRUU' } },
-        { id: 'it_web_lab', name: 'مختبر برمجة تطبيقات الانترنت', nameEn: 'Web Programming Lab', icon: '🌍', files: { link: 'https://drive.google.com/drive/folders/1v-6RtsU6VnVArbVW2oqH82ntSnGwcBWy' } },
+        { id: 'it_web_lab', name: 'مختبر برمجة تطبيقات الإنترنت', nameEn: 'Web Programming Lab', icon: '🌍', files: { link: 'https://drive.google.com/drive/folders/1v-6RtsU6VnVArbVW2oqH82ntSnGwcBWy' } },
         { id: 'it_cis_logic_lab', name: 'مختبر تصميم المنطق الرقمي (CIS)', nameEn: 'Digital Logic Design Lab (CIS)', icon: '🛠️', files: { link: 'https://drive.google.com/drive/folders/10a0q_k5DTJQ_fMFnWcThJCwErxygjoof' } },
         { id: 'it_ds_lab', name: 'مختبر هياكل البيانات', nameEn: 'Data Structure Lab', icon: '📊', files: { link: 'https://drive.google.com/drive/folders/1hvHmlLgHXwjpvoCWau9IhJdG4GO7kLdq' } },
         { id: 'it_intro_programming', name: 'مقدمة إلى برمجة الحاسوب', nameEn: 'Introduction to Computer Programming', icon: '💻', files: { link: 'https://drive.google.com/drive/folders/1yiCDExz3wk2XKac85HWowdEj-zNIfOtx' } },
@@ -1535,8 +1536,8 @@ export const coursesData = {
     ],
 
     it_labs: [
-        { id: 401, name: 'مختبر بـرمج الويب', nameEn: 'Web Programming Lab', icon: '🌐', files: { link: 'https://drive.google.com/drive/folders/10aymiWomVlwfYS2NTT-d0JmFSsr5OaT7' } },
-        { id: 402, name: 'مختبر بـرمج الجافا', nameEn: 'Java Programming Lab', icon: '☕', files: { link: 'https://drive.google.com/drive/folders/10aymiWomVlwfYS2NTT-d0JmFSsr5OaT7' } },
+        { id: 401, name: 'مختبر برمجة الويب', nameEn: 'Web Programming Lab', icon: '🌐', files: { link: 'https://drive.google.com/drive/folders/10aymiWomVlwfYS2NTT-d0JmFSsr5OaT7' } },
+        { id: 402, name: 'مختبر برمجة الجافا', nameEn: 'Java Programming Lab', icon: '☕', files: { link: 'https://drive.google.com/drive/folders/10aymiWomVlwfYS2NTT-d0JmFSsr5OaT7' } },
         { id: 403, name: 'مختبر قواعد البيانات', nameEn: 'Database Lab', icon: '🗄️', files: { link: 'https://drive.google.com/drive/folders/10aymiWomVlwfYS2NTT-d0JmFSsr5OaT7' } },
         { id: 404, name: 'مختبر أندرويد', nameEn: 'Android Lab', icon: '🤖', files: { link: 'https://drive.google.com/drive/folders/10aymiWomVlwfYS2NTT-d0JmFSsr5OaT7' } }
     ],
@@ -1547,36 +1548,36 @@ export const coursesData = {
 
     // Computer Graphics and Animation Mandatory Specialization
     it_cga_mandatory: [
-        { id: 'cga_2da', name: 'الرسوم المتحرك ثنائي الابعاد', nameEn: '2D Animation', icon: '🎬', files: { link: 'https://drive.google.com/drive/folders/1AVuNf4sIw1PEsOrGrd3ZhqbDr42-lhlO' } },
-        { id: 'cga_ig', name: 'الرسومات التفاعلي', nameEn: 'Interactive Graphics', icon: '', files: { link: 'https://drive.google.com/drive/folders/1ykVFjNnW-avr3q9TJg28FamehK9r3DSo' } },
+        { id: 'cga_2da', name: 'الرسوم المتحركة ثنائية الأبعاد', nameEn: '2D Animation', icon: '🎬', files: { link: 'https://drive.google.com/drive/folders/1AVuNf4sIw1PEsOrGrd3ZhqbDr42-lhlO' } },
+        { id: 'cga_ig', name: 'الرسومات التفاعلية', nameEn: 'Interactive Graphics', icon: '✨', files: { link: 'https://drive.google.com/drive/folders/1ykVFjNnW-avr3q9TJg28FamehK9r3DSo' } },
         { id: 'cga_math', name: 'الرياضيات للرسم الحاسوبي', nameEn: 'Math for Computer Graphics', icon: '📐', files: { link: 'https://drive.google.com/drive/folders/1tmR1jM0Pw0uNU9XD-2P5df0ZDwOdnq18' } },
-        { id: 'cga_mm', name: 'الوسائط المتعدد', nameEn: 'Multimedia', icon: '🎨', files: { link: 'https://drive.google.com/drive/folders/12uSZUnOpIOqRmY9lOIMXa_EX2KdJl6IH' } },
-        { id: 'cga_dfd', name: 'تصميم الافلام الرقمي', nameEn: 'Digital Film Design', icon: '🎥', files: { link: 'https://drive.google.com/drive/folders/1CmWnA_QM92bsw2MOXpNQPPeXI-VUHKFP' } },
-        { id: 'cga_sd', name: 'تصميم القص المصور', nameEn: 'Storyboard Design', icon: '📝', files: { link: 'https://drive.google.com/drive/folders/1823hsv8HU93Un9a_D0varqBq5H2TXsVK' } },
-        { id: 'cga_3dm', name: 'تصميم النماذج ثلاثي الابعاد', nameEn: '3D Modeling', icon: '🧊', files: { link: 'https://drive.google.com/drive/folders/1bwM755QzBRiLbiwRcZ7n7ThP1x5oH-Kq' } },
+        { id: 'cga_mm', name: 'الوسائط المتعددة', nameEn: 'Multimedia', icon: '🎨', files: { link: 'https://drive.google.com/drive/folders/12uSZUnOpIOqRmY9lOIMXa_EX2KdJl6IH' } },
+        { id: 'cga_dfd', name: 'تصميم الأفلام الرقمية', nameEn: 'Digital Film Design', icon: '🎥', files: { link: 'https://drive.google.com/drive/folders/1CmWnA_QM92bsw2MOXpNQPPeXI-VUHKFP' } },
+        { id: 'cga_sd', name: 'تصميم القصة المصورة', nameEn: 'Storyboard Design', icon: '📝', files: { link: 'https://drive.google.com/drive/folders/1823hsv8HU93Un9a_D0varqBq5H2TXsVK' } },
+        { id: 'cga_3dm', name: 'تصميم النماذج ثلاثية الأبعاد', nameEn: '3D Modeling', icon: '🧊', files: { link: 'https://drive.google.com/drive/folders/1bwM755QzBRiLbiwRcZ7n7ThP1x5oH-Kq' } },
         { id: 'cga_caa', name: 'تطبيقات الحاسوب في الفنون', nameEn: 'Computer Apps in Arts', icon: '🎭', files: { link: 'https://drive.google.com/drive/folders/1NCr-xMFSNAYhuKohRUhGcKPZoHm-QHUn' } },
-        { id: 'cga_hci', name: 'تفاعل الانسان والحاسب الالي', nameEn: 'HCI', icon: '🖱️', files: { link: 'https://drive.google.com/drive/folders/108gPkK0AQBlJGtz-FeNJgHgh29G7fA28' } },
+        { id: 'cga_hci', name: 'تفاعل الإنسان والحاسب الآلي', nameEn: 'HCI', icon: '🖱️', files: { link: 'https://drive.google.com/drive/folders/108gPkK0AQBlJGtz-FeNJgHgh29G7fA28' } },
         { id: 'cga_cm', name: 'طرق التلوين', nameEn: 'Coloring Methods', icon: '🖌️', files: { link: 'https://drive.google.com/drive/folders/1BjWkHCnIcTe_2CCqQhLq-wrAHwIFG3eT' } },
         { id: 'cga_pcg', name: 'مبادئ الرسم الحاسوبي', nameEn: 'Principles of CG', icon: '🖼️', files: { link: 'https://drive.google.com/drive/folders/17tSVOmXQzQuBVBvU_2iYfW8UJlqNDqiu' } },
-        { id: 'cga_2dal', name: 'مختبر الرسوم المتحرك ثنائي الابعاد', nameEn: '2D Animation Lab', icon: '🧪', files: { link: 'https://drive.google.com/drive/folders/1d8GjcQY8s6jNflWiAcczOauU_9Ur2MwK' } },
-        { id: 'cga_fdl', name: 'مختبر تصميم افلام', nameEn: 'Film Design Lab', icon: '🧪', files: { link: 'https://drive.google.com/drive/folders/1cQ4czWvaCSi_yJUzDu-2DfHDEiCjX2ny' } },
+        { id: 'cga_2dal', name: 'مختبر الرسوم المتحركة ثنائية الأبعاد', nameEn: '2D Animation Lab', icon: '🧪', files: { link: 'https://drive.google.com/drive/folders/1d8GjcQY8s6jNflWiAcczOauU_9Ur2MwK' } },
+        { id: 'cga_fdl', name: 'مختبر تصميم الأفلام', nameEn: 'Film Design Lab', icon: '🧪', files: { link: 'https://drive.google.com/drive/folders/1cQ4czWvaCSi_yJUzDu-2DfHDEiCjX2ny' } },
         { id: 'cga_ipdv', name: 'معالجة الصور والرؤية الرقمية', nameEn: 'Image Processing & Digital Vision', icon: '👁️', files: { link: 'https://drive.google.com/drive/folders/10ZGgs4J1iPPvCh4Xgh-h75JmBDnlJz--' } }
     ],
 
     // Computer Graphics and Animation Elective Specialization
     it_cga_elective: [
-        { id: 'cga_pc', name: 'الحوسب المتوازي للرسم الحاسوبي', nameEn: 'Parallel Computing for CG', icon: '⚡', files: { link: 'https://drive.google.com/drive/folders/1EIY1823LUhbF0ftVmAfBRM0wH3oVVlpa' } },
-        { id: 'cga_gd', name: 'تصميم الالعاب', nameEn: 'Game Design', icon: '', files: { link: 'https://drive.google.com/drive/folders/1bnM4OgMpSC4hbQutU1JzVD8p9MmWmu0G' } },
+        { id: 'cga_pc', name: 'الحوسبة المتوازية للرسم الحاسوبي', nameEn: 'Parallel Computing for CG', icon: '⚡', files: { link: 'https://drive.google.com/drive/folders/1EIY1823LUhbF0ftVmAfBRM0wH3oVVlpa' } },
+        { id: 'cga_gd', name: 'تصميم الألعاب', nameEn: 'Game Design', icon: '🎮', files: { link: 'https://drive.google.com/drive/folders/1bnM4OgMpSC4hbQutU1JzVD8p9MmWmu0G' } },
         { id: 'cga_ipdv_e', name: 'معالجة الصور والرؤية الرقمية', nameEn: 'Image Processing & Digital Vision (Elective)', icon: '👁️', files: { link: 'https://drive.google.com/drive/folders/1HejjPhYOIajU-WTOShtx6UCpHdSSnVVb' } },
-        { id: 'cga_st', name: 'مواضيع اص في الرسم الحاسوبي', nameEn: 'Special Topics in CG', icon: '📚', files: { link: 'https://drive.google.com/drive/folders/1UtEZl5bdBZkZ9SGZIVBleXGTNOWqpcEw' } }
+        { id: 'cga_st', name: 'مواضيع خاصة في الرسم الحاسوبي', nameEn: 'Special Topics in CG', icon: '📚', files: { link: 'https://drive.google.com/drive/folders/1UtEZl5bdBZkZ9SGZIVBleXGTNOWqpcEw' } }
     ],
 
     // Computer Information Systems Mandatory Specialization
     it_cis_mandatory: [
         { id: 'cis_dw', name: 'مستودعات البيانات', nameEn: 'Data Warehousing', icon: '📊', files: { link: 'https://drive.google.com/drive/folders/1CF2qfDniRS38QDhtkbDD91xvgtOXMuTp' } },
-        { id: 'cis_nm', name: 'إدار شبكات الحاسوب', nameEn: 'Network Management', icon: '🌐', files: { link: 'https://drive.google.com/drive/folders/1CyRPzQ_EVB6emG1IivUplwGqG6DqTb42' } },
-        { id: 'cis_dbm', name: 'إدار نظم قواعد البيانات', nameEn: 'Database Systems Management', icon: '🗄️', files: { link: 'https://drive.google.com/drive/folders/1udyBXI88JLGHpRnxbn4yhcyPjibkS_AR' } },
-        { id: 'cis_ir', name: 'استدعاء المعلومات', nameEn: 'Information Retrieval', icon: '🔍', files: { link: 'https://drive.google.com/drive/folders/1_tI6dlaTN9YjcgK4Fb_YzJZ-HMN3dRxx' } },
+        { id: 'cis_nm', name: 'إدارة شبكات الحاسوب', nameEn: 'Network Management', icon: '🌐', files: { link: 'https://drive.google.com/drive/folders/1CyRPzQ_EVB6emG1IivUplwGqG6DqTb42' } },
+        { id: 'cis_dbm', name: 'إدارة نظم قواعد البيانات', nameEn: 'Database Systems Management', icon: '🗄️', files: { link: 'https://drive.google.com/drive/folders/1udyBXI88JLGHpRnxbn4yhcyPjibkS_AR' } },
+        { id: 'cis_ir', name: 'استرجاع المعلومات', nameEn: 'Information Retrieval', icon: '🔍', files: { link: 'https://drive.google.com/drive/folders/1_tI6dlaTN9YjcgK4Fb_YzJZ-HMN3dRxx' } },
         { id: 'cis_dm', name: 'التنقيب عن البيانات', nameEn: 'Data Mining', icon: '⛏️', files: { link: 'https://drive.google.com/drive/folders/1WlF0lnsiCac54FU7rir-f0DvO5LjmvCE' } },
         { id: 'cis_is', name: 'أمن المعلومات', nameEn: 'Information Security', icon: '🔒', files: { link: 'https://drive.google.com/drive/folders/1NLkbWSst73Ipk4jOdOmw0TcgrkBh1YlO' } },
         { id: 'cis_cep', name: 'تصنيف وتقييم الأنماط', nameEn: 'Classification and Evaluation of Patterns', icon: '🎯', files: { link: 'https://drive.google.com/drive/folders/1MzXIJcOoIgMJiAl8HN7CUlLdIsCwYDDf' } },
@@ -1585,27 +1586,74 @@ export const coursesData = {
 
     // Computer Information Systems Elective Specialization
     it_cis_elective: [
-        { id: 'cis_gis', name: 'نظم المعلومات الجغرافي', nameEn: 'Geographical Information System', icon: '🗺️', files: { link: 'https://drive.google.com/drive/folders/19BQwJx07SgpHDfUnD87HxLCgYPjUGYyf' } }
+        { id: 'cis_gis', name: 'نظم المعلومات الجغرافية', nameEn: 'Geographical Information System', icon: '🗺️', files: { link: 'https://drive.google.com/drive/folders/19BQwJx07SgpHDfUnD87HxLCgYPjUGYyf' } }
     ],
 
     // Software Engineering Mandatory Specialization
     it_se_mandatory: [
-        { id: 'se_tv', name: 'الإتبار والتحقق من البرمجيات', nameEn: 'Software Testing and Verification', icon: '🧪', files: { link: 'https://drive.google.com/drive/folders/1PderD-1ZNioJ03R2PdukH0D0FnolFHzt' } },
-        { id: 'se_refs', name: 'المتطلبات الهندسي والمواصفات الرسمي', nameEn: 'Requirement Engineering & Formal Specs', icon: '📑', files: { link: 'https://drive.google.com/drive/folders/1jDDLTsqKu-F6AgOMUjgP6_2ITD_vsNix' } },
+        { id: 'se_tv', name: 'الاختبار والتحقق من البرمجيات', nameEn: 'Software Testing and Verification', icon: '🧪', files: { link: 'https://drive.google.com/drive/folders/1PderD-1ZNioJ03R2PdukH0D0FnolFHzt' } },
+        { id: 'se_refs', name: 'المتطلبات الهندسية والمواصفات الرسمية', nameEn: 'Requirement Engineering & Formal Specs', icon: '📑', files: { link: 'https://drive.google.com/drive/folders/1jDDLTsqKu-F6AgOMUjgP6_2ITD_vsNix' } },
         { id: 'se_ppm', name: 'تخطيط وإدارة مشاريع البرمجيات', nameEn: 'Software Project Planning & Mngmt', icon: '📅', files: { link: 'https://drive.google.com/drive/folders/1RkSR8fOWK4NH9qsCgsqL7bWmUsNNW2H0' } },
         { id: 'se_cd', name: 'تطوير مكونات البرمجيات', nameEn: 'Software Component Development', icon: '🧱', files: { link: 'https://drive.google.com/drive/folders/1XglX3HSITlbj_iciAVaSdMNNv9ehXghn' } },
-        { id: 'se_pse', name: 'مبادئ هندس البرمجيات', nameEn: 'Principles of Software Engineering', icon: '🏗️', files: { link: 'https://drive.google.com/drive/folders/1mlK66pjzJ1RVT5mmv3CNTpMb3nMHmWW3' } },
-        { id: 'se_arch_bh', name: 'معماري الحاسوب (د. باسم الحديدي)', nameEn: 'Computer Architecture (Dr. Basem)', icon: '🏛️', files: { link: 'https://drive.google.com/drive/folders/1X3N41chCfR4OhWf6LR3SUCTSxFVMuT8n' } },
-        { id: 'se_edrs', name: 'هندس ووصف متطلبات البرمجيات', nameEn: 'Engineering and Description of Requirements', icon: '🖋️', files: { link: 'https://drive.google.com/drive/folders/1hi3mbiCh19Iqr5P6v674UcLGT2_CC1g9' } },
-        { id: 'se_ose', name: 'هندس البرمجيات الشيئي', nameEn: 'Objective Software Engineering', icon: '', files: { link: 'https://drive.google.com/drive/folders/1GA_AoZM_nT2qkV8KpbYGjhIuWZA5GzV7' } }
+        { id: 'se_pse', name: 'مبادئ هندسة البرمجيات', nameEn: 'Principles of Software Engineering', icon: '🏗️', files: { link: 'https://drive.google.com/drive/folders/1mlK66pjzJ1RVT5mmv3CNTpMb3nMHmWW3' } },
+        { id: 'se_arch_bh', name: 'معمارية الحاسوب (د. باسم الحديدي)', nameEn: 'Computer Architecture (Dr. Basem)', icon: '🏛️', files: { link: 'https://drive.google.com/drive/folders/1X3N41chCfR4OhWf6LR3SUCTSxFVMuT8n' } },
+        { id: 'se_edrs', name: 'هندسة ووصف متطلبات البرمجيات', nameEn: 'Engineering and Description of Requirements', icon: '🖋️', files: { link: 'https://drive.google.com/drive/folders/1hi3mbiCh19Iqr5P6v674UcLGT2_CC1g9' } },
+        { id: 'se_ose', name: 'هندسة البرمجيات الشيئية', nameEn: 'Objective Software Engineering', icon: '🧩', files: { link: 'https://drive.google.com/drive/folders/1GA_AoZM_nT2qkV8KpbYGjhIuWZA5GzV7' } }
     ],
 
     // Software Engineering Elective Specialization
     it_se_elective: [
         { id: 'se_hci', name: 'تفاعل الحاسوب والإنسان', nameEn: 'Human Computer Interaction (HCI)', icon: '🖱️', files: { link: 'https://drive.google.com/drive/folders/1B3zYJIj3QbP7tGuoX0mRg3EKLBGjTIyZ' } },
-        { id: 'se_sme', name: 'صيان وتطور البرمجيات', nameEn: 'Software Maintenance & Evolution', icon: '🔧', files: { link: 'https://drive.google.com/drive/folders/1uquukTVj9LTLVCEvLdNezlMWeSXloBJw' } }
+        { id: 'se_sme', name: 'صيانة وتطور البرمجيات', nameEn: 'Software Maintenance & Evolution', icon: '🔧', files: { link: 'https://drive.google.com/drive/folders/1uquukTVj9LTLVCEvLdNezlMWeSXloBJw' } }
     ]
 };
+
+// Keep shared courses in one category and limit them to specializations in the plans.
+const aiCommonMandatorySpecializations = {
+    shared_logic: ['df', 'cyber', 'ai_robo'],
+    shared_ds: ['df', 'cyber', 'ai_robo', 'ds'],
+    shared_db: ['df', 'cyber', 'vr', 'ds'],
+    shared_algo: ['df', 'cyber', 'ai_robo', 'ds'],
+    shared_ml: ['df', 'cyber', 'ai_robo', 'vr', 'ds']
+};
+const aiCommonMandatoryIds = new Set(Object.keys(aiCommonMandatorySpecializations));
+const aiCommonMandatoryCourses = coursesData.ai_df_mandatory
+    .filter(course => aiCommonMandatoryIds.has(course.id))
+    .map(course => ({
+        ...course,
+        specializations: aiCommonMandatorySpecializations[course.id]
+    }));
+
+const mergeCourseFiles = (...courses) => courses.reduce((files, course) => {
+    Object.entries(course?.files || {}).forEach(([type, url]) => {
+        const baseType = type.replace(/\d+$/, '');
+        let suffix = Number(type.match(/\d+$/)?.[0] || 1);
+        let uniqueType = type;
+        while (files[uniqueType]) uniqueType = `${baseType}${++suffix}`;
+        files[uniqueType] = url;
+    });
+    return files;
+}, {});
+const sharedDataStructures = aiCommonMandatoryCourses.find(course => course.id === 'shared_ds');
+const sharedAlgorithms = aiCommonMandatoryCourses.find(course => course.id === 'shared_algo');
+coursesData.ai_vr_mandatory.push({
+    id: 'vr_ds_algo',
+    name: 'هياكل البيانات والخوارزميات',
+    nameEn: 'Data Structures and Algorithms',
+    icon: '🗄️',
+    files: mergeCourseFiles(sharedDataStructures, sharedAlgorithms)
+});
+
+coursesData.ai_common_mandatory.push(...aiCommonMandatoryCourses);
+[
+    'ai_df_mandatory',
+    'ai_cyber_mandatory',
+    'ai_robo_mandatory',
+    'ai_vr_mandatory',
+    'ai_ds_mandatory'
+].forEach(categoryId => {
+    coursesData[categoryId] = coursesData[categoryId].filter(course => !aiCommonMandatoryIds.has(course.id));
+});
 
 export const faculties = [
     {
@@ -1617,30 +1665,30 @@ export const faculties = [
         telegramChannels: [
             {
                 id: 'ai_main_channel',
-                name: 'قنا شروحات كلية الذكاء الاصطناعي',
+                name: 'قناة شروحات كلية الذكاء الاصطناعي',
                 nameEn: 'AI Faculty Explanations Channel',
                 url: 'https://t.me/introtoai1',
-                description: 'قنا تحتوي على شروحات للعديد من مواد الكلي',
+                description: 'قناة تحتوي على شروحات للعديد من مواد الكلية',
                 descriptionEn: 'Channel containing explanations for many faculty courses',
                 icon: '📚',
                 courses: [
                     'مقدمة للذكاء الاصطناعي',
-                    'أمن شبكات',
-                    'مقدمة الى اليونكس',
-                    'برمجه موجهه للكائنات',
+                    'أمن الشبكات',
+                    'مقدمة إلى اليونكس',
+                    'برمجة موجهة للكائنات',
                     'مختبر شبكات حاسوب',
-                    'تحليل وتصميم وارزميات',
-                    'تعلم الآل',
-                    'نظم تشغيل للتحقيقات الجنائي',
+                    'تحليل وتصميم خوارزميات',
+                    'تعلم الآلة',
+                    'نظم تشغيل للتحقيقات الجنائية',
                     'شبكات حاسوب',
-                    'أساسيات تشفير',
+                    'أساسيات التشفير',
                     'هياكل بيانات'
                 ]
             }
         ],
         specializations: [
-            { id: 'df', name: 'التحقيقات الجنائي الرقمي', nameEn: 'Digital Forensics' },
-            { id: 'cyber', name: 'أمن المعلومات والفضاء الالكتروني', nameEn: 'Cyber Security and Cyberspace' },
+            { id: 'df', name: 'التحقيقات الجنائية الرقمية', nameEn: 'Digital Forensics' },
+            { id: 'cyber', name: 'أمن المعلومات والفضاء الإلكتروني', nameEn: 'Cyber Security and Cyberspace' },
             { id: 'ai_robo', name: 'الذكاء الاصطناعي والروبوتات', nameEn: 'AI and Robotics' },
             { id: 'vr', name: 'الواقع الافتراضي', nameEn: 'Virtual Reality' },
             { id: 'ds', name: 'علم البيانات', nameEn: 'Data Science' }
@@ -1654,31 +1702,31 @@ export const faculties = [
         color: '#004d40',
         specializations: [
             { id: 'cs', name: 'علم الحاسوب', nameEn: 'Computer Science' },
-            { id: 'cga', name: 'الرسم الحاسوبي والرسوم المتحرك', nameEn: 'Computer Graphics and Animation' },
-            { id: 'cis', name: 'نظم المعلومات الحاسوبي', nameEn: 'Computer Information Systems' },
-            { id: 'se', name: 'هندس البرمجيات', nameEn: 'Software Engineering' }
+            { id: 'cga', name: 'الرسم الحاسوبي والرسوم المتحركة', nameEn: 'Computer Graphics and Animation' },
+            { id: 'cis', name: 'نظم المعلومات الحاسوبية', nameEn: 'Computer Information Systems' },
+            { id: 'se', name: 'هندسة البرمجيات', nameEn: 'Software Engineering' }
         ],
         telegramChannels: [
             {
                 id: 'it_main_channel',
-                name: 'قنا شروحات كلية الأمير عبدالله بن غازي',
+                name: 'قناة شروحات كلية الأمير عبدالله بن غازي',
                 nameEn: 'Prince Abdullah bin Ghazi Faculty Channel',
                 url: 'https://t.me/+gnyyMS7vffM3Yjg0',
-                description: 'قنا شامل تحتوي على شروحات منظم لجميع تخصصات الكلي',
+                description: 'قناة شاملة تحتوي على شروحات منظمة لجميع تخصصات الكلية',
                 descriptionEn: 'Comprehensive channel with organized explanations for all faculty specializations',
                 icon: '📚',
                 playlists: [
                     {
-                        name: 'المواد المشترك بين IT و AI',
+                        name: 'المواد المشتركة بين IT و AI',
                         nameEn: 'Shared Materials (IT & AI)',
                         url: 'https://t.me/c/1555428522/3149',
-                        description: 'كالكولاس، إحصاء، تحليل عددي، برمج، مهارات حاسوب'
+                        description: 'كالكولاس، إحصاء، تحليل عددي، برمجة، مهارات حاسوب'
                     },
                     {
-                        name: 'مختبرات الكلي المشترك',
+                        name: 'مختبرات الكلية المشتركة',
                         nameEn: 'Shared Faculty Labs',
                         url: 'https://t.me/c/1555428522/3150',
-                        description: 'جميع مختبرات الكلي'
+                        description: 'جميع مختبرات الكلية'
                     },
                     {
                         name: 'مواد علم الحاسوب',
@@ -1687,19 +1735,19 @@ export const faculties = [
                         description: 'شروحات تخصص CS'
                     },
                     {
-                        name: 'مواد الرسم الحاسوبي والرسوم المتحرك',
+                        name: 'مواد الرسم الحاسوبي والرسوم المتحركة',
                         nameEn: 'CGA Materials',
                         url: 'https://t.me/c/1555428522/3152',
                         description: 'شروحات تخصص CGA'
                     },
                     {
-                        name: 'مواد نظم المعلومات الحاسوبي',
+                        name: 'مواد نظم المعلومات الحاسوبية',
                         nameEn: 'CIS Materials',
                         url: 'https://t.me/c/1555428522/3153',
                         description: 'شروحات تخصص CIS'
                     },
                     {
-                        name: 'مواد هندس البرمجيات',
+                        name: 'مواد هندسة البرمجيات',
                         nameEn: 'Software Engineering Materials',
                         url: 'https://t.me/c/1555428522/3154',
                         description: 'شروحات تخصص SE'
@@ -1712,40 +1760,41 @@ export const faculties = [
 
 export const categories = [
     { id: 'mandatoryUniversity', name: 'متطلبات الجامعة الإجبارية', nameEn: 'University Mandatory Requirements', color: '#d32f2f', faculty: 'all' },
-    { id: 'optionalUniversity', name: 'متطلبات الجامعة الاختياري', nameEn: 'University Optional Requirements', color: '#1976d2', faculty: 'all' },
+    { id: 'optionalUniversity', name: 'متطلبات الجامعة الاختيارية', nameEn: 'University Optional Requirements', color: '#1976d2', faculty: 'all' },
     { id: 'mandatoryCollege', name: 'متطلبات الكلية الإجبارية', nameEn: 'College Mandatory Requirements', color: '#388e3c', faculty: 'ai' },
+    { id: 'ai_common_mandatory', name: 'متطلبات التخصص الإجبارية المشتركة', nameEn: 'Common Mandatory Specialization Requirements', color: '#00897b', faculty: 'ai' },
 
     // AI Specializations
     // DF
-    { id: 'ai_df_mandatory', name: 'متطلبات التخصص الإجباري (DF)', nameEn: 'DF Mandatory Requirements', color: '#f57c00', faculty: 'ai', specialization: 'df' },
-    { id: 'ai_df_elective', name: 'متطلبات التخصص الاختياري (DF)', nameEn: 'DF Elective Requirements', color: '#7b1fa2', faculty: 'ai', specialization: 'df' },
+    { id: 'ai_df_mandatory', name: 'متطلبات التخصص الإجبارية (DF)', nameEn: 'DF Mandatory Requirements', color: '#f57c00', faculty: 'ai', specialization: 'df' },
+    { id: 'ai_df_elective', name: 'متطلبات التخصص الاختيارية (DF)', nameEn: 'DF Elective Requirements', color: '#7b1fa2', faculty: 'ai', specialization: 'df' },
     // Cyber
-    { id: 'ai_cyber_mandatory', name: 'متطلبات التخصص الإجباري (Cyber)', nameEn: 'Cyber Mandatory Requirements', color: '#d84315', faculty: 'ai', specialization: 'cyber' },
-    { id: 'ai_cyber_elective', name: 'متطلبات التخصص الاختياري (Cyber)', nameEn: 'Cyber Elective Requirements', color: '#ad1457', faculty: 'ai', specialization: 'cyber' },
+    { id: 'ai_cyber_mandatory', name: 'متطلبات التخصص الإجبارية (Cyber)', nameEn: 'Cyber Mandatory Requirements', color: '#d84315', faculty: 'ai', specialization: 'cyber' },
+    { id: 'ai_cyber_elective', name: 'متطلبات التخصص الاختيارية (Cyber)', nameEn: 'Cyber Elective Requirements', color: '#ad1457', faculty: 'ai', specialization: 'cyber' },
     // AI & Robo
-    { id: 'ai_robo_mandatory', name: 'متطلبات التخصص الإجباري (AI)', nameEn: 'AI Mandatory Requirements', color: '#f9a825', faculty: 'ai', specialization: 'ai_robo' },
-    { id: 'ai_robo_elective', name: 'متطلبات التخصص الاختياري (AI)', nameEn: 'AI Elective Requirements', color: '#6a1b9a', faculty: 'ai', specialization: 'ai_robo' },
+    { id: 'ai_robo_mandatory', name: 'متطلبات التخصص الإجبارية (AI)', nameEn: 'AI Mandatory Requirements', color: '#f9a825', faculty: 'ai', specialization: 'ai_robo' },
+    { id: 'ai_robo_elective', name: 'متطلبات التخصص الاختيارية (AI)', nameEn: 'AI Elective Requirements', color: '#6a1b9a', faculty: 'ai', specialization: 'ai_robo' },
     // VR
-    { id: 'ai_vr_mandatory', name: 'متطلبات التخصص الإجباري (VR)', nameEn: 'VR Mandatory Requirements', color: '#00838f', faculty: 'ai', specialization: 'vr' },
-    { id: 'ai_vr_elective', name: 'متطلبات التخصص الاختياري (VR)', nameEn: 'VR Elective Requirements', color: '#00695c', faculty: 'ai', specialization: 'vr' },
+    { id: 'ai_vr_mandatory', name: 'متطلبات التخصص الإجبارية (VR)', nameEn: 'VR Mandatory Requirements', color: '#00838f', faculty: 'ai', specialization: 'vr' },
+    { id: 'ai_vr_elective', name: 'متطلبات التخصص الاختيارية (VR)', nameEn: 'VR Elective Requirements', color: '#00695c', faculty: 'ai', specialization: 'vr' },
     // DS
-    { id: 'ai_ds_mandatory', name: 'متطلبات التخصص الإجباري (DS)', nameEn: 'DS Mandatory Requirements', color: '#1565c0', faculty: 'ai', specialization: 'ds' },
-    { id: 'ai_ds_elective', name: 'متطلبات التخصص الاختياري (DS)', nameEn: 'DS Elective Requirements', color: '#283593', faculty: 'ai', specialization: 'ds' },
+    { id: 'ai_ds_mandatory', name: 'متطلبات التخصص الإجبارية (DS)', nameEn: 'DS Mandatory Requirements', color: '#1565c0', faculty: 'ai', specialization: 'ds' },
+    { id: 'ai_ds_elective', name: 'متطلبات التخصص الاختيارية (DS)', nameEn: 'DS Elective Requirements', color: '#283593', faculty: 'ai', specialization: 'ds' },
 
     { id: 'supportingSciences', name: 'العلوم المساندة', nameEn: 'Supporting Sciences', color: '#0097a7', faculty: 'ai' },
     { id: 'labs', name: 'المختبرات', nameEn: 'Labs', color: '#5d4037', faculty: 'ai' },
     { id: 'remedial', name: 'مواد الاستدراكي', nameEn: 'Remedial Courses', color: '#616161', faculty: 'all' },
     // IT Faculty Categories
     { id: 'it_mandatoryCollege', name: 'متطلبات الكلية (IT)', nameEn: 'IT College Requirements', color: '#00695c', faculty: 'it' },
-    { id: 'it_cs_mandatory', name: 'متطلبات التخصص الإجباري (CS)', nameEn: 'CS Mandatory Requirements', color: '#2e7d32', faculty: 'it', specialization: 'cs' },
-    { id: 'it_cs_elective', name: 'متطلبات التخصص الاختياري (CS)', nameEn: 'CS Elective Requirements', color: '#1b5e20', faculty: 'it', specialization: 'cs' },
-    { id: 'it_cga_mandatory', name: 'متطلبات التخصص الإجباري (CGA)', nameEn: 'CGA Mandatory Requirements', color: '#6a1b9a', faculty: 'it', specialization: 'cga' },
-    { id: 'it_cga_elective', name: 'متطلبات التخصص الاختياري (CGA)', nameEn: 'CGA Elective Requirements', color: '#4a148c', faculty: 'it', specialization: 'cga' },
-    { id: 'it_cis_mandatory', name: 'متطلبات التخصص الإجباري (CIS)', nameEn: 'CIS Mandatory Requirements', color: '#01579b', faculty: 'it', specialization: 'cis' },
-    { id: 'it_cis_elective', name: 'متطلبات التخصص الاختياري (CIS)', nameEn: 'CIS Elective Requirements', color: '#01579b', faculty: 'it', specialization: 'cis' },
-    { id: 'it_se_mandatory', name: 'متطلبات التخصص الإجباري (SE)', nameEn: 'SE Mandatory Requirements', color: '#0288d1', faculty: 'it', specialization: 'se' },
-    { id: 'it_se_elective', name: 'متطلبات التخصص الاختياري (SE)', nameEn: 'SE Elective Requirements', color: '#0288d1', faculty: 'it', specialization: 'se' },
-    { id: 'it_common', name: 'مواد مشترك بين التخصصات', nameEn: 'Common IT Specialization Materials', color: '#ff9800', faculty: 'it' },
+    { id: 'it_cs_mandatory', name: 'متطلبات التخصص الإجبارية (CS)', nameEn: 'CS Mandatory Requirements', color: '#2e7d32', faculty: 'it', specialization: 'cs' },
+    { id: 'it_cs_elective', name: 'متطلبات التخصص الاختيارية (CS)', nameEn: 'CS Elective Requirements', color: '#1b5e20', faculty: 'it', specialization: 'cs' },
+    { id: 'it_cga_mandatory', name: 'متطلبات التخصص الإجبارية (CGA)', nameEn: 'CGA Mandatory Requirements', color: '#6a1b9a', faculty: 'it', specialization: 'cga' },
+    { id: 'it_cga_elective', name: 'متطلبات التخصص الاختيارية (CGA)', nameEn: 'CGA Elective Requirements', color: '#4a148c', faculty: 'it', specialization: 'cga' },
+    { id: 'it_cis_mandatory', name: 'متطلبات التخصص الإجبارية (CIS)', nameEn: 'CIS Mandatory Requirements', color: '#01579b', faculty: 'it', specialization: 'cis' },
+    { id: 'it_cis_elective', name: 'متطلبات التخصص الاختيارية (CIS)', nameEn: 'CIS Elective Requirements', color: '#01579b', faculty: 'it', specialization: 'cis' },
+    { id: 'it_se_mandatory', name: 'متطلبات التخصص الإجبارية (SE)', nameEn: 'SE Mandatory Requirements', color: '#0288d1', faculty: 'it', specialization: 'se' },
+    { id: 'it_se_elective', name: 'متطلبات التخصص الاختيارية (SE)', nameEn: 'SE Elective Requirements', color: '#0288d1', faculty: 'it', specialization: 'se' },
+    { id: 'it_common', name: 'مواد مشتركة بين التخصصات', nameEn: 'Common IT Specialization Materials', color: '#ff9800', faculty: 'it' },
     { id: 'it_labs', name: 'مختبرات الـ IT', nameEn: 'IT Labs', color: '#455a64', faculty: 'it' },
-    { id: 'it_drive', name: 'حقيب كلية الـ IT', nameEn: 'IT Faculty Folder', color: '#0277bd', faculty: 'it' }
+    { id: 'it_drive', name: 'حقيبة كلية الـ IT', nameEn: 'IT Faculty Folder', color: '#0277bd', faculty: 'it' }
 ];

@@ -2,145 +2,355 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-
-    // Helper functions
-    function isAuthenticated() {
+    function signedIn() {
       return request.auth != null;
     }
 
-    function isReasonableSize() {
-      return request.resource.data.size() < 100;
+    function staff() {
+      return signedIn()
+        && request.auth.token.staffRole in ['admin', 'coordinator'];
     }
 
-    // ── 1. Academic & Quizzes (Public Read, Admin Write Only) ────────
+    function admin() {
+      return signedIn() && request.auth.token.staffRole == 'admin';
+    }
+
+    function allowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function optionalText(data, field, maxLength) {
+      return !(field in data)
+        || (data[field] is string && data[field].size() <= maxLength);
+    }
+
+    function validPublicText(data, field, maxLength) {
+      return field in data
+        && data[field] is string
+        && data[field].size() <= maxLength;
+    }
+
     match /academic_courses/{docId} {
       allow read: if true;
-      allow write: if isAuthenticated();
+      allow write: if staff();
     }
 
     match /quiz_subjects/{docId} {
       allow read: if true;
-      allow write: if isAuthenticated();
+      allow write: if staff();
     }
 
     match /quiz_parts/{docId} {
       allow read: if true;
-      allow write: if isAuthenticated();
+      allow write: if staff();
     }
 
     match /quiz_questions/{docId} {
       allow read: if true;
-      allow write: if isAuthenticated();
+      allow write: if staff();
     }
 
     match /question_edits/{docId} {
-      allow read: if isAuthenticated();
-      allow create: if isReasonableSize();
-      allow update, delete: if isAuthenticated();
+      allow read: if true;
+      allow write: if staff();
     }
 
-    // ── 2. System Settings & Notices (Protect Sensitive Configs) ─────
-    match /system_configs/{configDoc} {
-      // Allow public to read global_settings for maintenance state & public metadata
-      allow read: if configDoc == 'global_settings' || isAuthenticated();
-      // Only authenticated staff can modify system configurations
-      allow write: if isAuthenticated();
+    match /question_reports/{docId} {
+      allow create: if allowedFields([
+          'quizId', 'questionId', 'questionAr', 'questionEn', 'studentNote',
+          'quizTitle', 'subjectName', 'reportType', 'type', 'options',
+          'correctAnswer', 'text', 'status', 'createdAt'
+        ])
+        && validPublicText(request.resource.data, 'quizId', 120)
+        && validPublicText(request.resource.data, 'text', 1500)
+        && optionalText(request.resource.data, 'questionId', 120)
+        && optionalText(request.resource.data, 'questionAr', 1500)
+        && optionalText(request.resource.data, 'questionEn', 1500)
+        && optionalText(request.resource.data, 'studentNote', 1000)
+        && optionalText(request.resource.data, 'quizTitle', 160)
+        && optionalText(request.resource.data, 'subjectName', 160)
+        && optionalText(request.resource.data, 'reportType', 80)
+        && optionalText(request.resource.data, 'type', 40)
+        && optionalText(request.resource.data, 'correctAnswer', 1500)
+        && (!('options' in request.resource.data)
+          || (request.resource.data.options is list
+            && request.resource.data.options.size() <= 10))
+        && request.resource.data.status == 'pending';
+      allow update: if staff()
+        || (request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['studentNote', 'updatedAt'])
+          && optionalText(request.resource.data, 'studentNote', 1000));
+      allow read, delete: if staff();
+    }
+
+    match /quiz_audit_logs/{docId} {
+      allow read, write: if admin();
+    }
+
+    match /system_configs/{docId} {
+      allow read, create, delete: if admin();
+      allow update: if admin()
+        || (staff()
+          && docId == 'global_settings'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'campaignPhase', 'is_exchange_active', 'exchange_active',
+            'material_exchange_enabled', 'bookingOpen', 'booking_open',
+            'is_booking_open', 'material_booking_enabled', 'allow_booking',
+            'allow_registration', 'donationFormFrozen',
+            'requestStatusFormEnabled', 'bookingStartTime', 'donationEndTime',
+            'workdayEnabled', 'workdayStart', 'workdayEnd',
+            'workdayNoticeAr', 'workdayNoticeEn', 'taskCompletions'
+          ]));
+    }
+
+    match /site_settings/coordinator {
+      allow read: if staff();
+      allow write: if false;
+    }
+
+    match /site_settings/public {
+      allow read: if true;
+      allow write: if admin();
+    }
+
+    match /site_settings/{docId} {
+      allow read, write: if staff()
+        && docId != 'public'
+        && docId != 'coordinator';
     }
 
     match /notices/{docId} {
       allow read: if true;
-      allow write: if isAuthenticated();
+      allow write: if staff();
+    }
+
+    match /urgent_news/{docId} {
+      allow read: if true;
+      allow write: if staff();
     }
 
     match /adminNotifications/{docId} {
-      allow read, update, delete: if isAuthenticated();
-      allow create: if isReasonableSize();
+      allow read, write: if staff();
     }
 
-    // ── 3. Material Exchange & Delivery Schedules ────────────────────
+    match /admin_notifications/{docId} {
+      allow read, write: if staff();
+    }
+
+    match /coordinatorNotifications/{docId} {
+      allow read, write: if staff();
+    }
+
     match /materialDonations/{docId} {
-      allow read: if true;
-      // Allow creation of donations with size control
-      allow create: if isReasonableSize();
-      // Only authenticated staff can modify or delete donation records
-      allow update, delete: if isAuthenticated();
+      allow create: if allowedFields([
+          'studentName', 'phoneNumber', 'confirmPhoneNumber', 'alternatePhone',
+          'email', 'studentGender', 'deliveryWeek', 'deliveryWeekCustom',
+          'materials', 'hideContactInfo', 'shareContactForDelivery', 'status',
+          'createdAt'
+        ])
+        && validPublicText(request.resource.data, 'studentName', 100)
+        && validPublicText(request.resource.data, 'phoneNumber', 20)
+        && validPublicText(request.resource.data, 'confirmPhoneNumber', 20)
+        && validPublicText(request.resource.data, 'studentGender', 20)
+        && validPublicText(request.resource.data, 'deliveryWeek', 120)
+        && request.resource.data.materials is list
+        && request.resource.data.materials.size() <= 10
+        && request.resource.data.hideContactInfo is bool
+        && request.resource.data.shareContactForDelivery is bool
+        && request.resource.data.status == 'pending'
+        && optionalText(request.resource.data, 'alternatePhone', 20)
+        && optionalText(request.resource.data, 'email', 254)
+        && optionalText(request.resource.data, 'deliveryWeekCustom', 120);
+      allow read, update, delete: if staff();
     }
 
     match /materialPreRequests/{docId} {
-      allow read: if isAuthenticated();
-      allow create: if isReasonableSize();
-      allow update, delete: if isAuthenticated();
+      allow create: if allowedFields([
+          'type', 'studentName', 'phoneNumber', 'materialName', 'notes',
+          'agreedToPreRequestTerms', 'createdAt', 'status'
+        ])
+        && request.resource.data.type in ['need', 'donate']
+        && validPublicText(request.resource.data, 'studentName', 100)
+        && validPublicText(request.resource.data, 'phoneNumber', 20)
+        && validPublicText(request.resource.data, 'materialName', 160)
+        && optionalText(request.resource.data, 'notes', 1000)
+        && request.resource.data.agreedToPreRequestTerms == true
+        && request.resource.data.status == 'pending';
+      allow read, update, delete: if staff();
     }
 
     match /deliverySchedules/{docId} {
-      allow read: if true;
-      allow write: if isAuthenticated();
+      allow read, write: if staff();
     }
 
     match /campaignArchives/{docId} {
-      allow read, write: if isAuthenticated();
+      allow read, write: if admin();
     }
 
     match /deletedItems/{docId} {
-      allow read, write: if isAuthenticated();
+      allow read, write: if admin();
     }
 
-    // ── 4. Audit & Activity Logs (Append-only, Immutable) ────────────
     match /materialExchangeLogs/{docId} {
-      allow read: if isAuthenticated();
-      allow create: if isReasonableSize();
-      // Immutable: No one can edit or delete audit logs
-      allow update, delete: if false;
+      allow read, write: if staff();
     }
 
     match /staff_status/{username} {
-      allow read: if true;
-      allow write: if isAuthenticated();
+      allow read, write: if staff();
     }
 
-    // ── 5. Feedback, Applications & Interactive Features ──────────────
+    match /volunteers/{volunteerId} {
+      allow read, write: if staff();
+    }
+
     match /coordinatorApplications/{docId} {
-      allow create: if isReasonableSize();
-      allow read, update, delete: if isAuthenticated();
+      allow create: if allowedFields([
+          'name', 'phoneNumber', 'email', 'motivation',
+          'agreedToCoordinatorTerms', 'createdAt', 'status'
+        ])
+        && validPublicText(request.resource.data, 'name', 100)
+        && validPublicText(request.resource.data, 'phoneNumber', 20)
+        && validPublicText(request.resource.data, 'email', 254)
+        && validPublicText(request.resource.data, 'motivation', 2000)
+        && request.resource.data.agreedToCoordinatorTerms == true
+        && request.resource.data.status == 'pending';
+      allow read, update, delete: if staff();
     }
 
     match /suggestions/{docId} {
-      allow create: if isReasonableSize();
-      allow read, update, delete: if isAuthenticated();
+      allow create: if allowedFields([
+          'name', 'type', 'contact', 'phone', 'message', 'rating',
+          'noticeId', 'noticeTitle', 'status', 'read', 'timestamp'
+        ])
+        && validPublicText(request.resource.data, 'type', 40)
+        && optionalText(request.resource.data, 'name', 100)
+        && optionalText(request.resource.data, 'contact', 254)
+        && optionalText(request.resource.data, 'phone', 20)
+        && optionalText(request.resource.data, 'message', 2000)
+        && optionalText(request.resource.data, 'noticeId', 160)
+        && optionalText(request.resource.data, 'noticeTitle', 200)
+        && (!('rating' in request.resource.data)
+          || (request.resource.data.rating is int
+            && request.resource.data.rating >= 1
+            && request.resource.data.rating <= 5))
+        && request.resource.data.status == 'new';
+      allow read, update, delete: if staff();
     }
 
     match /service_requests/{docId} {
-      allow create: if isReasonableSize();
-      allow read, update, delete: if isAuthenticated();
+      allow create: if allowedFields([
+          'serviceId', 'serviceLabel', 'studentName', 'studentPhone', 'subject',
+          'materialLink', 'questionStyle', 'questionCount', 'ideaTitle',
+          'ideaDetails', 'techStack', 'requestTitle', 'requestDetails', 'notes',
+          'status', 'createdAt'
+        ])
+        && validPublicText(request.resource.data, 'serviceId', 80)
+        && validPublicText(request.resource.data, 'studentName', 100)
+        && validPublicText(request.resource.data, 'studentPhone', 20)
+        && request.resource.data.status == 'new'
+        && optionalText(request.resource.data, 'serviceLabel', 120)
+        && optionalText(request.resource.data, 'subject', 120)
+        && optionalText(request.resource.data, 'materialLink', 1000)
+        && optionalText(request.resource.data, 'questionStyle', 80)
+        && optionalText(request.resource.data, 'ideaTitle', 160)
+        && optionalText(request.resource.data, 'ideaDetails', 2000)
+        && optionalText(request.resource.data, 'techStack', 300)
+        && optionalText(request.resource.data, 'requestTitle', 160)
+        && optionalText(request.resource.data, 'requestDetails', 2000)
+        && optionalText(request.resource.data, 'notes', 1000);
+      allow read, update, delete: if staff();
     }
 
     match /material_ratings/{docId} {
       allow read: if true;
-      allow create: if isReasonableSize();
-      allow update, delete: if isAuthenticated();
+      allow create: if allowedFields(['itemId', 'itemTitle', 'rating', 'type', 'timestamp'])
+        && validPublicText(request.resource.data, 'itemId', 160)
+        && validPublicText(request.resource.data, 'itemTitle', 200)
+        && request.resource.data.rating is int
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5
+        && request.resource.data.type == 'star';
+      allow update, delete: if staff();
     }
 
     match /page_views/{docId} {
-      allow read, write: if true;
+      allow create: if allowedFields([
+          'type', 'path', 'page', 'timestamp', 'userAgent', 'referrer',
+          'language', 'courseName', 'materialName', 'quizId', 'quizTitle',
+          'score', 'partTitle', 'wrongQuestions'
+        ])
+        && optionalText(request.resource.data, 'type', 40)
+        && optionalText(request.resource.data, 'path', 300)
+        && optionalText(request.resource.data, 'page', 160)
+        && optionalText(request.resource.data, 'userAgent', 500)
+        && optionalText(request.resource.data, 'referrer', 500)
+        && optionalText(request.resource.data, 'language', 10)
+        && optionalText(request.resource.data, 'courseName', 160)
+        && optionalText(request.resource.data, 'materialName', 200)
+        && optionalText(request.resource.data, 'quizId', 160)
+        && optionalText(request.resource.data, 'quizTitle', 200)
+        && optionalText(request.resource.data, 'score', 20)
+        && optionalText(request.resource.data, 'partTitle', 200)
+        && (!('wrongQuestions' in request.resource.data)
+          || (request.resource.data.wrongQuestions is list
+            && request.resource.data.wrongQuestions.size() <= 30));
+      allow read, update, delete: if staff();
     }
 
     match /nashmi_chat/{docId} {
-      allow create: if isReasonableSize();
-      allow read, update, delete: if isAuthenticated();
+      allow create: if allowedFields([
+          'question', 'timestamp', 'foundMatch', 'matchScore', 'type'
+        ])
+        && validPublicText(request.resource.data, 'question', 2000)
+        && request.resource.data.foundMatch is bool
+        && request.resource.data.matchScore is number
+        && request.resource.data.matchScore >= 0
+        && request.resource.data.matchScore <= 100
+        && request.resource.data.type == 'nashmi';
+      allow read, update, delete: if staff();
     }
 
     match /nashmi_logs/{docId} {
-      allow create: if isReasonableSize();
-      allow read, update, delete: if isAuthenticated();
+      allow read, write: if staff();
     }
 
     match /testimonials/{docId} {
-      allow read: if true;
-      allow create: if isReasonableSize();
-      allow update, delete: if isAuthenticated();
+      allow read: if resource.data.status == 'approved';
+      allow create: if allowedFields([
+          'author', 'gender', 'major', 'quote', 'role', 'language',
+          'avatar', 'status', 'approved', 'createdAt'
+        ])
+        && validPublicText(request.resource.data, 'author', 100)
+        && validPublicText(request.resource.data, 'quote', 1200)
+        && validPublicText(request.resource.data, 'role', 100)
+        && request.resource.data.gender in ['male', 'female', 'other']
+        && request.resource.data.language in ['ar', 'en']
+        && request.resource.data.status == 'pending'
+        && request.resource.data.approved == false
+        && optionalText(request.resource.data, 'major', 120)
+        && optionalText(request.resource.data, 'avatar', 200);
+      allow update, delete: if staff();
     }
 
-    // ── 6. Default Deny for Any Other Document ───────────────────────
+    match /quizContributions/{docId} {
+      allow create: if allowedFields([
+          'subjectName', 'studentName', 'fileName', 'fileUrl', 'publicId',
+          'fileType', 'contributionType', 'fileSize', 'status', 'createdAt'
+        ])
+        && validPublicText(request.resource.data, 'subjectName', 160)
+        && validPublicText(request.resource.data, 'fileUrl', 2000)
+        && validPublicText(request.resource.data, 'fileType', 100)
+        && request.resource.data.status == 'pending'
+        && optionalText(request.resource.data, 'studentName', 100)
+        && optionalText(request.resource.data, 'fileName', 255)
+        && optionalText(request.resource.data, 'publicId', 300)
+        && optionalText(request.resource.data, 'contributionType', 80)
+        && (!('fileSize' in request.resource.data)
+          || (request.resource.data.fileSize is int
+            && request.resource.data.fileSize <= 5242880));
+      allow read, update, delete: if staff();
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

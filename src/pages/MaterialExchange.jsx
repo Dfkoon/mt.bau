@@ -3,11 +3,11 @@ import { useLanguage } from '../contexts/LanguageContext';
 import { db, storage } from '../config/firebase';
 import { collection, addDoc, getDocs, query, orderBy, serverTimestamp, doc, getDoc, updateDoc, setDoc, deleteDoc, limit, arrayUnion, onSnapshot, increment } from 'firebase/firestore';
 import { ref as storageRef, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { signInStaff, signOutStaff, watchStaffUser } from '../services/staffAuth';
 import toast from 'react-hot-toast';
 import exchangeHero from '../assets/heros/exchange_hero.png';
 import { sendDonationToSheets, sendBookingToSheets } from '../services/googleSheetsService';
 import { saveCourseDonation, saveCourseBooking } from '../services/courseStatusService';
-import { sendAdminNotification } from '../services/notificationService';
 import emailjs from '@emailjs/browser';
 import QRBookingCard from '../components/QRBookingCard';
 import MaterialStatusChecker from '../components/MaterialStatusChecker';
@@ -95,12 +95,6 @@ function generateBase32Secret() {
     }
     return secret;
 }
-
-const STAFF_USERS = {
-    admin: { role: 'admin', nameAr: 'الأدمن', nameEn: 'Admin', gender: null },
-    ahmad: { role: 'coordinator', nameAr: 'أحمد', nameEn: 'Ahmad', gender: 'male' },
-    sara: { role: 'coordinator', nameAr: 'سار', nameEn: 'Sara', gender: 'female' }
-};
 
 const MATERIAL_BOOKING_START_AT = new Date('2026-10-04T10:00:00+03:00');
 
@@ -432,12 +426,9 @@ const MaterialExchange = ({ isEmbedded = false }) => {
 
 
     // ── STAFF AUTH STATE ──────────────────────────────────────────
-    const [loggedInUser, setLoggedInUser] = useState(() => {
-        try { return JSON.parse(sessionStorage.getItem('exchange_staff')) || null; }
-        catch { return null; }
-    });
+    const [loggedInUser, setLoggedInUser] = useState(null);
     const [showLoginModal, setShowLoginModal] = useState(false);
-    const [loginStep, setLoginStep] = useState(1); // 1 = secret code, 2 = credentials, 3 = email verification
+    const [loginStep, setLoginStep] = useState(2);
     const [secretCodeInput, setSecretCodeInput] = useState('');
     const [secretCodeError, setSecretCodeError] = useState(false);
     const [loginForm, setLoginForm] = useState({ username: '', password: '' });
@@ -463,6 +454,8 @@ const MaterialExchange = ({ isEmbedded = false }) => {
 
     // ── CAPTCHA STATE ──────────────────────────────────────────────
     const [captchaText, setCaptchaText] = useState('');
+
+    useEffect(() => watchStaffUser(setLoggedInUser), []);
     const [captchaInput, setCaptchaInput] = useState('');
     const [captchaError, setCaptchaError] = useState(false);
     const canvasRef = useRef(null);
@@ -650,7 +643,9 @@ const MaterialExchange = ({ isEmbedded = false }) => {
     useEffect(() => {
         const fetchSettings = async () => {
             try {
-                const settingsRef = doc(db, 'system_configs', 'global_settings');
+                const settingsRef = loggedInUser?.role === 'admin'
+                    ? doc(db, 'system_configs', 'global_settings')
+                    : doc(db, 'site_settings', loggedInUser ? 'coordinator' : 'public');
                 const docSnap = await getDoc(settingsRef);
                 if (docSnap.exists()) {
                     const data = docSnap.data();
@@ -664,12 +659,12 @@ const MaterialExchange = ({ isEmbedded = false }) => {
                         campaignPhase: parsedSettings.isBookingOpen ? 'exchange' : (parsedSettings.isExchangeActive ? 'collection' : 'suspended'),
                         allowRegistration: data.allow_registration !== undefined ? Boolean(data.allow_registration) : true,
                         isExchangeActive: parsedSettings.isExchangeActive,
-                        secretGatewayCode: data.secretGatewayCode || '',
+                        secretGatewayCode: loggedInUser ? data.secretGatewayCode || '' : '',
                         exchangeSuspendedMessageAr: data.exchangeSuspendedMessageAr || prev.exchangeSuspendedMessageAr,
                         exchangeSuspendedMessageEn: data.exchangeSuspendedMessageEn || prev.exchangeSuspendedMessageEn,
-                        adminPassword: data.adminPassword || prev.adminPassword,
-                        ahmadPassword: data.ahmadPassword || prev.ahmadPassword,
-                        saraPassword: data.saraPassword || prev.saraPassword,
+                        adminPassword: loggedInUser ? data.adminPassword || prev.adminPassword : '',
+                        ahmadPassword: loggedInUser ? data.ahmadPassword || prev.ahmadPassword : '',
+                        saraPassword: loggedInUser ? data.saraPassword || prev.saraPassword : '',
                         ahmadNameAr: data.ahmadNameAr || prev.ahmadNameAr,
                         ahmadNameEn: data.ahmadNameEn || prev.ahmadNameEn,
                         saraNameAr: data.saraNameAr || prev.saraNameAr,
@@ -707,9 +702,9 @@ const MaterialExchange = ({ isEmbedded = false }) => {
                         workdayEnd: data.workdayEnd || '16:00',
                         workdayNoticeAr: data.workdayNoticeAr || 'ارج أوقات الشغل اليومي، الطلبات تُراجع لاحقاً.',
                         workdayNoticeEn: data.workdayNoticeEn || 'Outside working hours, requests are reviewed later.',
-                        ahmad2faSecret: data.ahmad2faSecret || '',
-                        sara2faSecret: data.sara2faSecret || '',
-                        admin2faSecret: data.admin2faSecret || '',
+                        ahmad2faSecret: loggedInUser ? data.ahmad2faSecret || '' : '',
+                        sara2faSecret: loggedInUser ? data.sara2faSecret || '' : '',
+                        admin2faSecret: loggedInUser ? data.admin2faSecret || '' : '',
                         ahmad2faEnabled: data.ahmad2faEnabled || false,
                         sara2faEnabled: data.sara2faEnabled || false,
                         admin2faEnabled: data.admin2faEnabled || false,
@@ -733,7 +728,7 @@ const MaterialExchange = ({ isEmbedded = false }) => {
                     }
                     setTaskCompletions(cleaned);
                     setBookingOpen(phase === 'exchange');
-                    setEditSettings({
+                    if (loggedInUser) setEditSettings({
                         campaignPhase: phase,
                         secretGatewayCode: data.secretGatewayCode || '',
                         adminPassword: data.adminPassword || '',
@@ -802,10 +797,13 @@ const MaterialExchange = ({ isEmbedded = false }) => {
         fetchDonations();
         fetchArchives();
         fetchDeletedItems();
-    }, []);
+    }, [loggedInUser]);
 
     useEffect(() => {
-        const unsubscribe = onSnapshot(doc(db, 'system_configs', 'global_settings'), (snapshot) => {
+        const settingsRef = loggedInUser?.role === 'admin'
+            ? doc(db, 'system_configs', 'global_settings')
+            : doc(db, 'site_settings', loggedInUser ? 'coordinator' : 'public');
+        const unsubscribe = onSnapshot(settingsRef, (snapshot) => {
             if (!snapshot.exists()) return;
             const data = snapshot.data();
             const parsedSettings = parseExchangeSettings(data);
@@ -825,7 +823,7 @@ const MaterialExchange = ({ isEmbedded = false }) => {
         });
 
         return () => unsubscribe();
-    }, []);
+    }, [loggedInUser]);
 
     // Derived at top level so useEffect hooks can access it
     const isAdminUser = loggedInUser?.role === 'admin';
@@ -1464,12 +1462,19 @@ const MaterialExchange = ({ isEmbedded = false }) => {
             return;
         }
 
-        if (formData.materials.length === 0) {
-            if (currentMaterial.name.trim()) {
-                toast.error(isAr ? 'لديك مادة مكتوبة لم يتم إضافتها! يرجى النقر على زر "إضافة" أولاً.' : 'You have a typed material that has not been added. Please click "Add" first.');
-            } else {
-                toast.error(isAr ? 'يرجى إضافة مادة واحدة على الأقل بالضغط على زر "إضافة"' : 'Please add at least one material by clicking "Add"');
-            }
+        // Automatically include pending typed material if the student didn't press "Add"
+        let currentList = [...formData.materials];
+        if (currentMaterial.name && currentMaterial.name.trim()) {
+            const rawName = currentMaterial.name.trim();
+            const desc = currentMaterial.description ? currentMaterial.description.trim() : '';
+            const newMat = { name: rawName, description: desc };
+            currentList.push(newMat);
+            setFormData(prev => ({ ...prev, materials: [...prev.materials, newMat] }));
+            setCurrentMaterial({ name: '', description: '' });
+        }
+
+        if (currentList.length === 0) {
+            toast.error(isAr ? 'يرجى إضافة مادة واحدة على الأقل بالضغط على زر "إضافة"' : 'Please add at least one material by clicking "Add"');
             return;
         }
 
@@ -1506,6 +1511,14 @@ const MaterialExchange = ({ isEmbedded = false }) => {
                 ? `${formData.deliveryWeek}: ${formData.deliveryWeekCustom.trim()}`
                 : formData.deliveryWeek;
 
+            let finalMaterials = [...formData.materials];
+            if (currentMaterial.name && currentMaterial.name.trim()) {
+                finalMaterials.push({
+                    name: currentMaterial.name.trim(),
+                    description: currentMaterial.description?.trim() || ''
+                });
+            }
+
             const donationData = {
                 studentName: formData.studentName.trim(),
                 phoneNumber: normPhone,
@@ -1515,7 +1528,7 @@ const MaterialExchange = ({ isEmbedded = false }) => {
                 studentGender: formData.studentGender,
                 deliveryWeek: finalWeek,
                 deliveryWeekCustom: formData.deliveryWeekCustom?.trim() || '',
-                materials: formData.materials,
+                materials: finalMaterials,
                 hideContactInfo: !!formData.hideContactInfo,
                 shareContactForDelivery: !!formData.shareContactForDelivery,
                 status: 'pending',
@@ -1523,14 +1536,6 @@ const MaterialExchange = ({ isEmbedded = false }) => {
             };
 
             await addDoc(collection(db, 'materialDonations'), donationData);
-            // ─── Real-time admin notification ────────────────────────────────────
-            sendAdminNotification(
-                'new_donation',
-                '📦 تبرع مواد جديد',
-                `قدّم ${donationData.studentName} طلب تبرع بـ ${donationData.materials?.length || 1} مادة (${donationData.deliveryWeek || 'موعد غير محدد'}). هاتف: ${donationData.phoneNumber}${hasAlternate ? ` / بديل: ${donationData.alternatePhone}` : ''}`,
-                { studentName: donationData.studentName, phone: donationData.phoneNumber, alternatePhone: donationData.alternatePhone, gender: donationData.studentGender, deliveryWeek: donationData.deliveryWeek }
-            );
-            // ─────────────────────────────────────────────────────────────────────
             await Promise.allSettled([
                 sendDonationToSheets(donationData),
                 saveCourseDonation({
@@ -1542,8 +1547,14 @@ const MaterialExchange = ({ isEmbedded = false }) => {
                 })
             ]);
 
-            toast.success(isAr ? 'تم نشر المواد بنجاح' : 'Materials published successfully');
+            toast.success(
+                isAr
+                    ? 'تم تقديم المواد بنجاح والتبرع بها! شكراً لمساهمتك المباركة ✨'
+                    : 'Materials donated and submitted successfully! Thank you for your contribution ✨',
+                { duration: 6000 }
+            );
             setFormData({ studentName: '', phoneNumber: '', confirmPhoneNumber: '', email: '', studentGender: '', deliveryWeek: '', deliveryWeekCustom: '', materials: [], hideContactInfo: false, shareContactForDelivery: false });
+            setCurrentMaterial({ name: '', description: '' });
             setAgreedToTerms(false);
             setHasReadDonationTerms(false);
             generateDonationCaptcha();
@@ -1632,14 +1643,6 @@ const MaterialExchange = ({ isEmbedded = false }) => {
                 createdAt: serverTimestamp(),
                 status: 'pending'
             });
-            // ─── Real-time admin notification ────────────────────────────────────
-            sendAdminNotification(
-                'new_application',
-                '🙋 طلب انضمام جديد',
-                `تقدّم ${coordinatorApplicationForm.name.trim()} بطلب انضمام للفريق.`,
-                { name: coordinatorApplicationForm.name.trim(), phone: coordinatorApplicationForm.phoneNumber.trim(), email: coordinatorApplicationForm.email.trim() }
-            );
-            // ─────────────────────────────────────────────────────────────────────
 
             toast.success(isAr ? 'تم إرسال طلب الانضمام بنجاح' : 'Your application was submitted successfully');
             setCoordinatorApplicationForm({ name: '', phoneNumber: '', email: '', motivation: '', agreedToCoordinatorTerms: false });
@@ -1814,14 +1817,6 @@ const MaterialExchange = ({ isEmbedded = false }) => {
                 email: bookingData.email?.trim() || ''
             }).catch(error => console.warn('Course booking backup failed:', error));
             toast.success(isAr ? 'تم حجز المادة بنجاح!' : 'Material booked successfully!', { duration: 5000 });
-            // ─── Real-time admin notification ────────────────────────────────────
-            sendAdminNotification(
-                'new_booking',
-                '🔖 حجز مادة جديد',
-                `حجز ${bookingData.name.trim()} مادة: ${selectedMaterial?.materialName || ''}. هاتف: ${normPhone}${hasAlternate ? ` / بديل: ${normConfirm}` : ''}`,
-                { studentName: bookingData.name.trim(), phone: normPhone, alternatePhone: hasAlternate ? normConfirm : '', materialName: selectedMaterial?.materialName || '', gender: bookingData.gender }
-            );
-            // ─────────────────────────────────────────────────────────────────────
             setShowBookingModal(false);
             setActiveQRModal({
                 bookingId: `BK-${Date.now().toString(36).toUpperCase()}`,
@@ -1853,299 +1848,33 @@ const MaterialExchange = ({ isEmbedded = false }) => {
     // ── STAFF FUNCTIONS ───────────────────────────────────────────
     const handleLogin = async (e) => {
         e.preventDefault();
-
-        // 1. Verify CAPTCHA first
-        if (captchaInput.trim().toUpperCase() !== captchaText) {
-            setCaptchaError(true);
-            toast.error(isAr ? 'رمز التحقق غير صحيح' : 'Incorrect verification code');
-            generateCaptcha();
-            return;
-        }
-
-        const { username, password } = loginForm;
-        const passwords = {
-            admin: systemSettings.adminPassword || 'admin2024',
-            ahmad: systemSettings.ahmadPassword || 'ahmad2024',
-            sara: systemSettings.saraPassword || 'sara2024'
-        };
-        const staffUsersDynamic = {
-            admin: { role: 'admin', nameAr: 'الأدمن', nameEn: 'Admin', gender: null },
-            ahmad: { role: 'coordinator', nameAr: systemSettings.ahmadNameAr || 'أحمد', nameEn: systemSettings.ahmadNameEn || 'Ahmad', gender: 'male' },
-            sara: { role: 'coordinator', nameAr: systemSettings.saraNameAr || 'سار', nameEn: systemSettings.saraNameEn || 'Sara', gender: 'female' }
-        };
-
-        const inputUserTrimmed = username.trim().toLowerCase();
-        let matchedKey = null;
-
-        const adminNameAr = 'الأدمن'.trim().toLowerCase();
-        const adminNameEn = 'admin';
-
-        const ahmadNameAr = (systemSettings.ahmadNameAr || 'أحمد').trim().toLowerCase();
-        const ahmadNameEn = (systemSettings.ahmadNameEn || 'Ahmad').trim().toLowerCase();
-
-        const saraNameAr = (systemSettings.saraNameAr || 'سار').trim().toLowerCase();
-        const saraNameEn = (systemSettings.saraNameEn || 'Sara').trim().toLowerCase();
-
-        if (inputUserTrimmed === 'admin' || inputUserTrimmed === adminNameAr || inputUserTrimmed === adminNameEn) {
-            matchedKey = 'admin';
-        } else if (inputUserTrimmed === 'ahmad' || inputUserTrimmed === ahmadNameAr || inputUserTrimmed === ahmadNameEn) {
-            matchedKey = 'ahmad';
-        } else if (inputUserTrimmed === 'sara' || inputUserTrimmed === saraNameAr || inputUserTrimmed === saraNameEn) {
-            matchedKey = 'sara';
-        }
-
-        if (matchedKey && passwords[matchedKey] === password) {
-            const user = staffUsersDynamic[matchedKey];
-
-            // ── Permanently Enforced 2FA — fetch and generate secret on the fly if missing ──
-            let totpSecret = '';
-            try {
-                const freshSnap = await getDoc(doc(db, 'system_configs', 'global_settings'));
-                if (freshSnap.exists()) {
-                    const fresh = freshSnap.data();
-                    if (matchedKey === 'admin') {
-                        totpSecret = fresh.admin2faSecret || '';
-                    } else if (matchedKey === 'ahmad') {
-                        totpSecret = fresh.ahmad2faSecret || '';
-                    } else if (matchedKey === 'sara') {
-                        totpSecret = fresh.sara2faSecret || '';
-                    }
-                }
-
-                // If no secret exists yet, generate one on the fly and save to Firestore
-                if (!totpSecret) {
-                    totpSecret = generateBase32Secret();
-                    const updateData = {};
-                    const qrField = matchedKey === 'admin' ? 'adminQrConfirmed'
-                        : matchedKey === 'ahmad' ? 'ahmadQrConfirmed' : 'saraQrConfirmed';
-                    const secretField = matchedKey === 'admin' ? 'admin2faSecret'
-                        : matchedKey === 'ahmad' ? 'ahmad2faSecret' : 'sara2faSecret';
-                    const enabledField = matchedKey === 'admin' ? 'admin2faEnabled'
-                        : matchedKey === 'ahmad' ? 'ahmad2faEnabled' : 'sara2faEnabled';
-
-                    updateData[secretField] = totpSecret;
-                    updateData[enabledField] = true;
-                    updateData[qrField] = false;
-
-                    await updateDoc(doc(db, 'system_configs', 'global_settings'), updateData);
-                    setSystemSettings(prev => ({ ...prev, ...updateData }));
-                }
-            } catch (err) {
-                console.error('2FA Firestore fetch/generation error:', err);
-            }
-
-            if (totpSecret) {
-                setPendingStaffKey(matchedKey);
-                setPendingStaffName(user.nameAr || user.nameEn || matchedKey);
-                setPendingStaffTotpSecret(totpSecret);
-                setTotpCodeInput('');
-                setTotpError(false);
-                setLoginStep(4);
-                return;
-            }
-
-            const coordinatorEmail = matchedKey === 'ahmad'
-                ? systemSettings.ahmadEmail
-                : matchedKey === 'sara'
-                    ? systemSettings.saraEmail
-                    : null;
-
-            if (matchedKey !== 'admin' && coordinatorEmail) {
-                const code = generateVerificationCode();
-                setVerificationCode(code);
-                setVerificationCodeInput('');
-                setVerificationCodeError(false);
-                setPendingStaffKey(matchedKey);
-                setPendingStaffEmail(coordinatorEmail);
-                setPendingStaffName(user.nameAr || user.nameEn || matchedKey);
-
-                const emailSent = await sendStaffVerificationCodeEmail(coordinatorEmail, user.nameAr || user.nameEn || matchedKey, code);
-                if (emailSent) {
-                    toast.success(isAr ? 'تم إرسال رمز التحقق إلى بريد المنسق' : 'Verification code sent to coordinator email');
-                    setLoginStep(3);
-                    return;
-                }
-
-                toast.error(isAr ? 'لم يتم إرسال رمز التحقق. تحقق من إعدادات البريد.' : 'Failed to send verification code. Check email settings.');
-                return;
-            }
-
-            // ── Write lastLogin to Firestore (admin direct login path) ──
-            const adminStatusRef = doc(db, 'staff_status', matchedKey);
-            setDoc(adminStatusRef, {
-                online: true,
-                lastSeen: Date.now(),
-                lastLogin: Date.now(),
-                username: matchedKey,
-                nameAr: user.nameAr,
-                nameEn: user.nameEn,
-                role: user.role
-            }, { merge: true }).catch(console.error);
-            // Audit log for login
-            addDoc(collection(db, 'materialExchangeLogs'), {
-                operatorId: matchedKey,
-                operatorNameAr: user.nameAr,
-                operatorNameEn: user.nameEn,
-                actionAr: 'سجل دخوله إلى النظام',
-                actionEn: 'Logged in to the system',
-                details: { type: 'login' },
-                timestamp: serverTimestamp()
-            }).catch(console.error);
-            setLoggedInUser({ ...user, username: matchedKey });
-            sessionStorage.setItem('exchange_staff', JSON.stringify({ ...user, username: matchedKey }));
+        try {
+            const user = await signInStaff(loginForm.username, loginForm.password);
+            setLoggedInUser(user);
             setShowLoginModal(false);
             setLoginForm({ username: '', password: '' });
             setLoginError('');
-            setCaptchaInput('');
-            setCaptchaError(false);
-
-            if (user.role === 'admin') {
-                setTimeout(() => {
-                    window.location.hash = '/admin';
-                }, 100);
-            }
-        } else {
-            setLoginError(isAr ? 'اسم المستخدم أو كلمة المرور غير صحيحة' : 'Incorrect username or password');
-            generateCaptcha();
+            toast.success(isAr ? 'تم تسجيل الدخول' : 'Signed in');
+        } catch (error) {
+            console.error('Staff sign-in failed:', error);
+            setLoginError(error.message === 'STAFF_ACCESS_NOT_CONFIGURED'
+                ? (isAr ? 'الحساب لا يملك صلاحية موظف مفعّلة' : 'This account has no staff role')
+                : (isAr ? 'البريد الإلكتروني أو كلمة المرور غير صحيحة' : 'Invalid email or password'));
         }
     };
 
     const handleVerificationSubmit = (e) => {
         e.preventDefault();
-        if (verificationCodeInput.trim() !== verificationCode) {
-            setVerificationCodeError(true);
-            toast.error(isAr ? 'رمز التحقق غير صحيح' : 'Incorrect verification code');
-            return;
-        }
-
-        const staffUsersDynamic = {
-            ahmad: { role: 'coordinator', nameAr: systemSettings.ahmadNameAr || 'أحمد', nameEn: systemSettings.ahmadNameEn || 'Ahmad', gender: 'male' },
-            sara: { role: 'coordinator', nameAr: systemSettings.saraNameAr || 'سار', nameEn: systemSettings.saraNameEn || 'Sara', gender: 'female' }
-        };
-        const user = staffUsersDynamic[pendingStaffKey] || { role: 'coordinator', nameAr: pendingStaffName, nameEn: pendingStaffName, gender: null };
-
-        // ── Write lastLogin to Firestore (email verification login path) ──
-        const coordStatusRef = doc(db, 'staff_status', pendingStaffKey);
-        setDoc(coordStatusRef, {
-            online: true,
-            lastSeen: Date.now(),
-            lastLogin: Date.now(),
-            username: pendingStaffKey,
-            nameAr: user.nameAr,
-            nameEn: user.nameEn,
-            role: user.role
-        }, { merge: true }).catch(console.error);
-        // Audit log for login
-        addDoc(collection(db, 'materialExchangeLogs'), {
-            operatorId: pendingStaffKey,
-            operatorNameAr: user.nameAr,
-            operatorNameEn: user.nameEn,
-            actionAr: 'سجل دخوله إلى النظام',
-            actionEn: 'Logged in to the system',
-            details: { type: 'login' },
-            timestamp: serverTimestamp()
-        }).catch(console.error);
-        setLoggedInUser({ ...user, username: pendingStaffKey });
-        sessionStorage.setItem('exchange_staff', JSON.stringify({ ...user, username: pendingStaffKey }));
-        setShowLoginModal(false);
-        setLoginStep(1);
-        setLoginForm({ username: '', password: '' });
-        setLoginError('');
-        setCaptchaInput('');
-        setCaptchaError(false);
-        setVerificationCode('');
-        setVerificationCodeInput('');
-        setVerificationCodeError(false);
-        setPendingStaffKey('');
-        setPendingStaffEmail('');
-        setPendingStaffName('');
+        setLoginError(isAr ? 'استخدم تسجيل Firebase الآمن بدلاً من رمز البريد المؤقت.' : 'Use secure Firebase sign-in instead of the temporary email code.');
     };
 
     const handleResendVerificationCode = async () => {
-        if (!pendingStaffKey || !pendingStaffEmail) return;
-        const newCode = generateVerificationCode();
-        setVerificationCode(newCode);
-        setVerificationCodeInput('');
-        setVerificationCodeError(false);
-
-        const emailSent = await sendStaffVerificationCodeEmail(pendingStaffEmail, pendingStaffName, newCode);
-        if (emailSent) {
-            toast.success(isAr ? 'تم إعاد إرسال رمز التحقق' : 'Verification code resent successfully');
-        } else {
-            toast.error(isAr ? 'فشل إعاد إرسال رمز التحقق. تحقق من إعدادات البريد.' : 'Failed to resend verification code. Check email settings.');
-        }
+        setLoginError(isAr ? 'استخدم تسجيل Firebase الآمن بدلاً من رمز البريد المؤقت.' : 'Use secure Firebase sign-in instead of the temporary email code.');
     };
 
     const handleTotpSubmit = async (e) => {
         e.preventDefault();
-        if (!pendingStaffTotpSecret) return;
-
-        const codeCurrent = await getTOTPToken(pendingStaffTotpSecret, 0);
-        const codePrev = await getTOTPToken(pendingStaffTotpSecret, -30);
-        const codeNext = await getTOTPToken(pendingStaffTotpSecret, 30);
-
-        const userVal = totpCodeInput.trim();
-        if (userVal === codeCurrent || userVal === codePrev || userVal === codeNext) {
-            const staffUsersDynamic = {
-                admin: { role: 'admin', nameAr: 'الأدمن', nameEn: 'Admin', gender: null },
-                ahmad: { role: 'coordinator', nameAr: systemSettings.ahmadNameAr || 'أحمد', nameEn: systemSettings.ahmadNameEn || 'Ahmad', gender: 'male' },
-                sara: { role: 'coordinator', nameAr: systemSettings.saraNameAr || 'سار', nameEn: systemSettings.saraNameEn || 'Sara', gender: 'female' }
-            };
-            const user = staffUsersDynamic[pendingStaffKey] || { role: 'coordinator', nameAr: pendingStaffKey, nameEn: pendingStaffKey, gender: null };
-
-            // ── Mark QR as confirmed (hide three-dot QR button on future logins) ──
-            const qrField = pendingStaffKey === 'admin' ? 'adminQrConfirmed'
-                : pendingStaffKey === 'ahmad' ? 'ahmadQrConfirmed' : 'saraQrConfirmed';
-            updateDoc(doc(db, 'system_configs', 'global_settings'), { [qrField]: true }).catch(console.error);
-            setSystemSettings(prev => ({ ...prev, [qrField]: true }));
-            setShowQrInLogin(false);
-
-            // ── Update staff_status in Firestore ──
-            const statusRef = doc(db, 'staff_status', pendingStaffKey);
-            setDoc(statusRef, {
-                online: true,
-                lastSeen: Date.now(),
-                lastLogin: Date.now(),
-                username: pendingStaffKey,
-                nameAr: user.nameAr,
-                nameEn: user.nameEn,
-                role: user.role
-            }, { merge: true }).catch(console.error);
-
-            // ── Add Audit Log for Login ──
-            addDoc(collection(db, 'materialExchangeLogs'), {
-                operatorId: pendingStaffKey,
-                operatorNameAr: user.nameAr,
-                operatorNameEn: user.nameEn,
-                actionAr: 'سجل دخوله إلى النظام',
-                actionEn: 'Logged in to the system',
-                details: { type: 'login' },
-                timestamp: serverTimestamp()
-            }).catch(console.error);
-
-            setLoggedInUser({ ...user, username: pendingStaffKey });
-            sessionStorage.setItem('exchange_staff', JSON.stringify({ ...user, username: pendingStaffKey }));
-            setShowLoginModal(false);
-            setLoginStep(1);
-            setLoginForm({ username: '', password: '' });
-            setLoginError('');
-            setCaptchaInput('');
-            setCaptchaError(false);
-            setTotpCodeInput('');
-            setTotpError(false);
-            setPendingStaffKey('');
-            setPendingStaffTotpSecret('');
-            toast.success(isAr ? 'تم تسجيل الدخول بنجاح! 🔐' : 'Logged in successfully! 🔐');
-
-            if (user.role === 'admin') {
-                setTimeout(() => {
-                    window.location.hash = '/admin';
-                }, 100);
-            }
-        } else {
-            setTotpError(true);
-            toast.error(isAr ? 'رمز التحقق الثنائي غير صحيح' : 'Incorrect 2FA code');
-        }
+        setLoginError(isAr ? 'لم يعد التحقق الثنائي داخل المتصفح يمنح صلاحية الدخول.' : 'Client-side 2FA codes cannot grant staff access.');
     };
 
     // Send a reset request to the admin — stored in Firestore, shown in admin settings
@@ -2268,7 +1997,7 @@ const MaterialExchange = ({ isEmbedded = false }) => {
         setSetup2faData({ username, secret, formattedSecret, qrUrl, verificationCode: '', error: false });
     };
 
-    const handleLogout = () => {
+    const handleLogout = async () => {
         if (loggedInUser) {
             const username = loggedInUser.username;
             const statusRef = doc(db, 'staff_status', username);
@@ -2284,8 +2013,8 @@ const MaterialExchange = ({ isEmbedded = false }) => {
                 { type: 'logout' }
             );
         }
+        await signOutStaff();
         setLoggedInUser(null);
-        sessionStorage.removeItem('exchange_staff');
         setActiveTab('donations');
     };
 
@@ -3475,7 +3204,7 @@ Please contact us to coordinate the pickup.Thank you.`;
             toast.success(isAr ? 'تم تحديث حالة الحملة بنجاح ✅' : 'Campaign status updated successfully ✅');
 
             addAuditLog(
-                `غيّر حال مرحل الحمل إلى (${newPhase === 'suspended' ? 'موقوف 🛑' : newPhase === 'collection' ? 'جمع وتبرع 📥' : 'تبادل وحجز 🔄'})`,
+                `غيّر حال مرحلة الحملة إلى (${newPhase === 'suspended' ? 'موقوف 🛑' : newPhase === 'collection' ? 'جمع وتبرع 📥' : 'تبادل وحجز 🔄'})`,
                 `Changed campaign phase status to (${newPhase})`,
                 { newPhase }
             );
@@ -4337,7 +4066,7 @@ Please contact us to coordinate the pickup.Thank you.`;
                 <b>${formattedDate}</b>
             </div>
             <div class="pilgrim-field">
-                <span>${isAr ? 'الحمل' : 'Campaign'}</span>
+                <span>${isAr ? 'الحملة' : 'Campaign'}</span>
                 <b>${isAr ? 'مكانك الجامعي 🎓' : 'Makanak'}</b>
             </div>
         </div>
@@ -4520,7 +4249,7 @@ Please contact us to coordinate the pickup.Thank you.`;
                             </div>
                         ) : !systemSettings.isExchangeActive ? (
                             <div className="campaign-suspension-notice">
-                                <h3>{isAr ? 'الحمل متوقف حالياً' : 'Campaign Currently Suspended'}</h3>
+                                <h3>{isAr ? 'الحملة متوقفة حالياً' : 'Campaign Currently Suspended'}</h3>
                                 <p>{isAr ? systemSettings.exchangeSuspendedMessageAr : systemSettings.exchangeSuspendedMessageEn}</p>
                                 <div className="suspension-footer">
                                     <span>{isAr ? 'نراكم الفصل القادم.' : 'See you next semester.'}</span>
@@ -4613,7 +4342,7 @@ Please contact us to coordinate the pickup.Thank you.`;
 
                                     <div className="material-input-container">
                                         <input
-                                            type="text"
+                                            type="email"
                                             value={currentMaterial.name}
                                             onChange={e => setCurrentMaterial(prev => ({ ...prev, name: e.target.value }))}
                                             onKeyDown={e => {
@@ -7345,8 +7074,8 @@ Please contact us to coordinate the pickup.Thank you.`;
                                             <div className="campaign-control-title-group">
                                                 <span className="campaign-control-icon">🚀</span>
                                                 <div>
-                                                    <h4>{isAr ? 'مركز التحكم بحال الحمل' : 'Campaign Control Center'}</h4>
-                                                    <p className="campaign-control-desc">{isAr ? 'تحكم في مرحل الحمل الحالي — التغييرات تنعكس فوراً على الموقع' : 'Control the active campaign phase — changes reflect instantly'}</p>
+                                                    <h4>{isAr ? 'مركز التحكم بحالة الحملة' : 'Campaign Control Center'}</h4>
+                                                    <p className="campaign-control-desc">{isAr ? 'تحكم بمرحلة الحملة الحالية — التغييرات تنعكس فوراً على الموقع' : 'Control the active campaign phase — changes reflect instantly'}</p>
                                                 </div>
                                             </div>
                                             <div className="campaign-current-badge">
@@ -7366,7 +7095,7 @@ Please contact us to coordinate the pickup.Thank you.`;
                                                 onClick={() => handleUpdateCampaignPhase('suspended')}
                                             >
                                                 <span className="phase-card-icon">🛑</span>
-                                                <span className="phase-card-title">{isAr ? 'إيقاف الحمل' : 'Suspend'}</span>
+                                                <span className="phase-card-title">{isAr ? 'إيقاف الحملة' : 'Suspend'}</span>
                                                 <span className="phase-card-desc">{isAr ? 'النموذج والحجز معطّلان' : 'Form & booking disabled'}</span>
                                                 {systemSettings.campaignPhase === 'suspended' && <span className="phase-active-dot"></span>}
                                             </button>
@@ -7404,8 +7133,8 @@ Please contact us to coordinate the pickup.Thank you.`;
                                                 <label className="permission-toggle-label">
                                                     <span className="permission-icon">🔴</span>
                                                     <div className="permission-text-block">
-                                                        <strong>{isAr ? 'تشغيل الحمل الآن' : 'Campaign Live Now'}</strong>
-                                                        <small>{isAr ? 'شغّل أو أوقف الحمل بالكامل دون تغيير الجدول.' : 'Turn the campaign on or off instantly without changing the schedule.'}</small>
+                                                        <strong>{isAr ? 'تشغيل الحملة الآن' : 'Campaign Live Now'}</strong>
+                                                        <small>{isAr ? 'شغّل الحملة أو أوقفها بالكامل دون تغيير الجدول.' : 'Turn the campaign on or off instantly without changing the schedule.'}</small>
                                                     </div>
                                                     <div className="toggle-switch-wrapper">
                                                         <input
@@ -7424,7 +7153,7 @@ Please contact us to coordinate the pickup.Thank you.`;
                                                     <span className="permission-icon">🟢</span>
                                                     <div className="permission-text-block">
                                                         <strong>{isAr ? 'فتح الحجز الآن' : 'Booking Open Now'}</strong>
-                                                        <small>{isAr ? 'فعِّل وضع الحجز مباشرً عندما تكون الحمل فعّال.' : 'Enable booking directly when the campaign is active.'}</small>
+                                                        <small>{isAr ? 'فعّل وضع الحجز مباشرةً عندما تكون الحملة فعّالة.' : 'Enable booking directly when the campaign is active.'}</small>
                                                     </div>
                                                     <div className="toggle-switch-wrapper">
                                                         <input
@@ -7443,7 +7172,7 @@ Please contact us to coordinate the pickup.Thank you.`;
                                                     <span className="permission-icon">🔒</span>
                                                     <div className="permission-text-block">
                                                         <strong>{isAr ? 'تجميد نموذج التبرع' : 'Freeze Donation Form'}</strong>
-                                                        <small>{isAr ? 'يوقف إرسال نموذج التبرع من حيث الحجوزات مؤقتاً مع بقاء الحمل نشط.' : 'Temporarily stops donation form submissions while keeping the campaign active.'}</small>
+                                                        <small>{isAr ? 'يوقف إرسال نموذج التبرع والحجوزات مؤقتاً مع بقاء الحملة نشطة.' : 'Temporarily stops donation form submissions while keeping the campaign active.'}</small>
                                                     </div>
                                                     <div className="toggle-switch-wrapper">
                                                         <input
@@ -7541,7 +7270,7 @@ Please contact us to coordinate the pickup.Thank you.`;
                                             <div className="campaign-control-title-group">
                                                 <span className="campaign-control-icon">📅</span>
                                                 <div>
-                                                    <h4>{isAr ? 'جدول توقيت الحمل' : 'Campaign Schedule'}</h4>
+                                                    <h4>{isAr ? 'جدول توقيت الحملة' : 'Campaign Schedule'}</h4>
                                                     <p className="campaign-control-desc">
                                                         {isAr
                                                             ? 'حدد تواري بدء وانتهاء كل مرحل — يُحدَّث العداد التنازلي تلقائياً'
@@ -8066,7 +7795,7 @@ Please contact us to coordinate the pickup.Thank you.`;
                                         </div>
                                         {isAdminUser && (
                                             <button className="archive-new-btn" onClick={() => setShowArchiveModal(true)}>
-                                                📦 {isAr ? 'أرشف الحمل الحالي' : 'Archive Current Campaign'}
+                                                📦 {isAr ? 'أرشف الحملة الحالية' : 'Archive Current Campaign'}
                                             </button>
                                         )}
                                     </div>
@@ -8097,7 +7826,7 @@ Please contact us to coordinate the pickup.Thank you.`;
                                         <div className="dashboard-loading"><div className="loading-spinner"></div></div>
                                     ) : archives.length === 0 ? (
                                         <div className="empty-state">
-                                            🗄️ {isAr ? 'لا يوجد أرشيف بعد. أرشف الحمل الحالي عند نهاي الفصل الدراسي.' : 'No archives yet. Archive the current campaign at the end of the semester.'}
+                                            🗄️ {isAr ? 'لا يوجد أرشيف بعد. أرشف الحملة الحالية عند نهاية الفصل الدراسي.' : 'No archives yet. Archive the current campaign at the end of the semester.'}
                                         </div>
                                     ) : (
                                         <div className="archives-list">
@@ -8649,7 +8378,7 @@ Please contact us to coordinate the pickup.Thank you.`;
                             <div className="booking-modal glass-card archive-modal" onClick={e => e.stopPropagation()}>
                                 <button className="close-modal" onClick={() => setShowArchiveModal(false)}>×</button>
                                 <div className="modal-header">
-                                    <h2>🗄️ {isAr ? 'أرشف الحمل الحالي' : 'Archive Current Campaign'}</h2>
+                                    <h2>🗄️ {isAr ? 'أرشف الحملة الحالية' : 'Archive Current Campaign'}</h2>
                                     <p>{isAr ? `سيتم حفظ ${allDonations.length} تبرع حالي في الأرشيف تحت الاسم الذي تحدده أدناه` : `${allDonations.length} current donations will be saved under the name you specify`}</p>
                                 </div>
                                 <div className="form-group">
@@ -9033,7 +8762,7 @@ Please contact us to coordinate the pickup.Thank you.`;
                                                 className="form-input"
                                                 value={loginForm.username}
                                                 onChange={e => setLoginForm(p => ({ ...p, username: e.target.value }))}
-                                                autoComplete="new-username"
+                                                autoComplete="username"
                                                 autoFocus
                                             />
                                         </div>
@@ -9046,7 +8775,7 @@ Please contact us to coordinate the pickup.Thank you.`;
                                                     className="form-input"
                                                     value={loginForm.password}
                                                     onChange={e => setLoginForm(p => ({ ...p, password: e.target.value }))}
-                                                    autoComplete="new-password"
+                                                    autoComplete="current-password"
                                                 />
                                                 <button
                                                     type="button"
@@ -9056,41 +8785,6 @@ Please contact us to coordinate the pickup.Thank you.`;
                                                 >
                                                     {showPassword ? '🙈' : '👁️'}
                                                 </button>
-                                            </div>
-                                        </div>
-
-                                        {/* Text-based Canvas CAPTCHA */}
-                                        <div className="form-group">
-                                            <label>{isAr ? 'رمز التحقق' : 'Verification Code'}</label>
-                                            <div className="captcha-wrapper">
-                                                <div className="captcha-canvas-container">
-                                                    <canvas
-                                                        ref={canvasRef}
-                                                        width="240"
-                                                        height="70"
-                                                        className="captcha-canvas"
-                                                    />
-                                                    <button
-                                                        type="button"
-                                                        className="captcha-refresh-btn"
-                                                        onClick={generateCaptcha}
-                                                        title={isAr ? 'تحديث الرمز' : 'Refresh code'}
-                                                    >
-                                                        {isAr ? 'تحديث' : 'Refresh'}
-                                                    </button>
-                                                </div>
-                                                <input
-                                                    type="text"
-                                                    className={`form-input captcha-input-field ${captchaError ? 'input-error-shake' : ''}`}
-                                                    value={captchaInput}
-                                                    onChange={e => {
-                                                        setCaptchaInput(e.target.value);
-                                                        setCaptchaError(false);
-                                                    }}
-                                                    placeholder={isAr ? 'أدخل الرمز أعلاه' : 'Enter the code above'}
-                                                    autoComplete="off"
-                                                    maxLength="6"
-                                                />
                                             </div>
                                         </div>
 
@@ -9350,7 +9044,7 @@ Please contact us to coordinate the pickup.Thank you.`;
                         ) : !systemSettings.isExchangeActive ? (
                             <div className="campaign-suspension-notice">
                                 <div className="suspension-icon">📢</div>
-                                <h3>{isAr ? 'الحمل متوقف حالياً' : 'Campaign Currently Suspended'}</h3>
+                                <h3>{isAr ? 'الحملة متوقفة حالياً' : 'Campaign Currently Suspended'}</h3>
                                 <p>{isAr ? systemSettings.exchangeSuspendedMessageAr : systemSettings.exchangeSuspendedMessageEn}</p>
                                 <div className="suspension-footer">
                                     <span>{isAr ? 'نراكم الفصل القادم! 👋' : 'See you next semester! 👋'}</span>
@@ -10817,7 +10511,7 @@ Please contact us to coordinate the pickup.Thank you.`;
                                 <div className="terms-closing-box">
                                     <p className="closing-main-text">
                                         {isAr
-                                            ? 'شكراً لك على قراءتك والتزامك بهذه الشروط. تعاونك يساهم في نجاح هذه الحمل.'
+                                            ? 'شكراً لك على قراءتك والتزامك بهذه الشروط. تعاونك يساهم في نجاح هذه الحملة.'
                                             : 'Thank you for reading and committing to these terms. Your cooperation contributes to the success of this campaign.'}
                                     </p>
                                     <p className="closing-sub-text">

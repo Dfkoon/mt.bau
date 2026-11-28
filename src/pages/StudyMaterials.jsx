@@ -21,13 +21,69 @@ const StudyMaterials = () => {
     const [selectedCategory, setSelectedCategory] = useState(null);
     const [searchQuery, setSearchQuery] = useState('');
     const [searchScope, setSearchScope] = useState('category'); // 'category', 'faculty', 'all'
-    const [showSuggestions, setShowSuggestions] = useState(false);
+    const [searchFacultyScope, setSearchFacultyScope] = useState('ai');
     const [expandedCourse, setExpandedCourse] = useState(null);
     const [showUploader, setShowUploader] = useState(false);
+    const [cloudDataUnavailable, setCloudDataUnavailable] = useState(false);
+    const [cloudRetry, setCloudRetry] = useState(0);
 
     const [localCoursesData, setLocalCoursesData] = useState(coursesData);
 
     useEffect(() => {
+        const normalizeAr = (str = '') =>
+            String(str)
+                .trim()
+                .replace(/[\u064B-\u065F\u0640]/g, '')
+                .replace(/[أإآ]/g, 'ا')
+                .replace(/ة+/g, 'ه')
+                .replace(/ه+/g, 'ه')
+                .replace(/ى/g, 'ي')
+                .replace(/[()[\]\-_،,./\\]/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim()
+                .toLowerCase();
+
+        // Build global lookup across all static categories so any cloud course
+        // without nameEn or with a typo can resolve its official Arabic & English names
+        const globalCourseLookup = new Map();
+        const globalCourseList = [];
+        Object.entries(coursesData).forEach(([catKey, list]) => {
+            (list || []).forEach(c => {
+                const entry = { ...c, homeCategory: catKey, normName: normalizeAr(c.name), normEn: c.nameEn ? String(c.nameEn).trim().toLowerCase() : '' };
+                globalCourseList.push(entry);
+                if (entry.normName && !globalCourseLookup.has(entry.normName)) {
+                    globalCourseLookup.set(entry.normName, entry);
+                }
+                if (entry.normEn && !globalCourseLookup.has(entry.normEn)) {
+                    globalCourseLookup.set(entry.normEn, entry);
+                }
+            });
+        });
+
+        const findStaticCourse = (dbC) => {
+            const normDbName = normalizeAr(dbC.name);
+            const normDbEn = dbC.nameEn ? String(dbC.nameEn).trim().toLowerCase() : '';
+            if (normDbName && globalCourseLookup.has(normDbName)) return globalCourseLookup.get(normDbName);
+            if (normDbEn && globalCourseLookup.has(normDbEn)) return globalCourseLookup.get(normDbEn);
+            // Prefix/substring match for slight wording variations (e.g. without "(باللغة الإنجليزية)")
+            if (normDbName && normDbName.length >= 6) {
+                const found = globalCourseList.find(item =>
+                    item.normName && (item.normName.includes(normDbName) || normDbName.includes(item.normName))
+                );
+                if (found) return found;
+            }
+            return null;
+        };
+
+        const cleanIcon = (icon, fallback = '📚') => {
+            if (!icon || typeof icon !== 'string') return fallback;
+            const trimmed = icon.trim();
+            if (!trimmed || /^[a-zA-Z0-9_]+$/.test(trimmed)) return fallback;
+            return trimmed;
+        };
+
+        const hasEnglishChars = (str) => Boolean(str && /[a-zA-Z]/.test(String(str)));
+
         const getLocalCourses = () => {
             try {
                 const raw = localStorage.getItem('koon_local_academic_courses');
@@ -46,7 +102,11 @@ const StudyMaterials = () => {
 
             const newData = {};
             Object.keys(coursesData).forEach(catId => {
-                newData[catId] = [...coursesData[catId]];
+                newData[catId] = coursesData[catId].map(c => ({
+                    ...c,
+                    icon: cleanIcon(c.icon, '📚'),
+                    files: { ...(c.files || {}) }
+                }));
             });
 
             combined.forEach(dbC => {
@@ -54,38 +114,88 @@ const StudyMaterials = () => {
                 if (!catId) return;
                 if (!newData[catId]) newData[catId] = [];
 
-                const idx = newData[catId].findIndex(c => String(c.id) === String(dbC.id));
+                const normDbName = normalizeAr(dbC.name);
+                const normDbEn = dbC.nameEn ? String(dbC.nameEn).trim().toLowerCase() : '';
+                const matchedStatic = findStaticCourse(dbC);
+
+                const idx = newData[catId].findIndex(c =>
+                    String(c.id) === String(dbC.id) ||
+                    String(`${catId}_${c.id}`) === String(dbC.id) ||
+                    (normDbName && normalizeAr(c.name) === normDbName) ||
+                    (matchedStatic && normalizeAr(c.name) === matchedStatic.normName) ||
+                    (normDbEn && c.nameEn && String(c.nameEn).trim().toLowerCase() === normDbEn)
+                );
+
                 if (dbC.deleted) {
                     if (idx > -1) newData[catId].splice(idx, 1);
+                } else if (idx > -1) {
+                    const existing = newData[catId][idx];
+                    const validDbNameEn = hasEnglishChars(dbC.nameEn) ? dbC.nameEn.trim() : '';
+                    newData[catId][idx] = {
+                        ...existing,
+                        id: existing.id,
+                        name: existing.name || matchedStatic?.name || dbC.name,
+                        nameEn: existing.nameEn || validDbNameEn || matchedStatic?.nameEn || dbC.name,
+                        icon: cleanIcon(existing.icon, cleanIcon(dbC.icon, matchedStatic?.icon || '📚')),
+                        specialization: dbC.specialization || existing.specialization || null,
+                        files: { ...(existing.files || {}), ...(dbC.files || {}) }
+                    };
                 } else {
+                    // If this cloud course already belongs to another static category (e.g. Discrete Math in supportingSciences
+                    // accidentally saved under mandatoryUniversity), merge its files into its home category instead of duplicating
+                    if (matchedStatic && matchedStatic.homeCategory && matchedStatic.homeCategory !== catId && newData[matchedStatic.homeCategory]) {
+                        const homeIdx = newData[matchedStatic.homeCategory].findIndex(c =>
+                            normalizeAr(c.name) === matchedStatic.normName || String(c.id) === String(matchedStatic.id)
+                        );
+                        if (homeIdx > -1) {
+                            const homeExisting = newData[matchedStatic.homeCategory][homeIdx];
+                            newData[matchedStatic.homeCategory][homeIdx] = {
+                                ...homeExisting,
+                                files: { ...(homeExisting.files || {}), ...(dbC.files || {}) }
+                            };
+                            return;
+                        }
+                    }
+
+                    const validDbNameEn = hasEnglishChars(dbC.nameEn) ? dbC.nameEn.trim() : '';
                     const mapped = {
                         id: dbC.id,
-                        name: dbC.name,
-                        nameEn: dbC.nameEn,
-                        icon: dbC.icon || '📚',
-                        specialization: dbC.specialization || null,
-                        files: dbC.files || {}
+                        name: matchedStatic?.name || dbC.name,
+                        nameEn: matchedStatic?.nameEn || validDbNameEn || dbC.name,
+                        icon: cleanIcon(matchedStatic?.icon, cleanIcon(dbC.icon, '📚')),
+                        specialization: dbC.specialization || matchedStatic?.specialization || null,
+                        files: { ...(matchedStatic?.files || {}), ...(dbC.files || {}) }
                     };
-                    if (idx > -1) {
-                        newData[catId][idx] = mapped;
-                    } else {
-                        newData[catId].push(mapped);
-                    }
+                    newData[catId].push(mapped);
                 }
             });
 
             setLocalCoursesData(newData);
         };
 
-        const unsub = onSnapshot(collection(db, 'academic_courses'), (snap) => {
+        let unavailableTimer;
+        const unsub = onSnapshot(collection(db, 'academic_courses'), { includeMetadataChanges: true }, (snap) => {
+            window.clearTimeout(unavailableTimer);
+            if (snap.metadata.fromCache && navigator.onLine) {
+                unavailableTimer = window.setTimeout(() => setCloudDataUnavailable(true), 5000);
+            } else {
+                setCloudDataUnavailable(false);
+            }
+
             const list = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
             processList(list);
         }, (err) => {
+            window.clearTimeout(unavailableTimer);
             console.error("Error fetching db courses in materials page:", err);
+            setCloudDataUnavailable(true);
             processList([]);
         });
-        return () => unsub();
-    }, []);
+
+        return () => {
+            window.clearTimeout(unavailableTimer);
+            unsub();
+        };
+    }, [cloudRetry]);
 
     // Icons mapping for specializations to give them a premium look
     const specIcons = {
@@ -106,6 +216,7 @@ const StudyMaterials = () => {
     const handleFacultyChange = (facultyId) => {
         const newFaculty = faculties.find(f => f.id === facultyId);
         setSelectedFaculty(facultyId);
+        setSearchFacultyScope(facultyId);
         setSelectedCategory('mandatoryUniversity');
         setSelectedSpecialization(newFaculty?.specializations?.[0]?.id || null);
         setExpandedCourse(null);
@@ -122,13 +233,23 @@ const StudyMaterials = () => {
         return false;
     });
 
+    const activeCategory = categories.find(category => category.id === selectedCategory);
+    const activeCategoryName = activeCategory
+        ? (language === 'ar' ? activeCategory.name : (activeCategory.nameEn || activeCategory.name))
+        : '';
+
+    const isAvailableForSpecialization = course =>
+        !course.specializations || course.specializations.includes(selectedSpecialization);
+
     const getCoursesForSearch = (forceGlobal = false) => {
         const isSearching = searchQuery.trim().length > 0;
 
         if ((isSearching && searchScope === 'all') || forceGlobal === 'all') {
-            return categories.flatMap(cat =>
+            const selectedFaculties = faculties.map(item => item.id);
+            return categories
+                .filter(cat => cat.faculty === 'all' || selectedFaculties.includes(cat.faculty))
+                .flatMap(cat =>
                 (localCoursesData[cat.id] || [])
-                    .filter(course => !course.specialization || course.specialization === selectedSpecialization)
                     .map(course => ({
                         ...course,
                         categoryId: cat.id,
@@ -137,10 +258,23 @@ const StudyMaterials = () => {
             );
         }
 
-        if ((isSearching && (searchScope === 'faculty' || forceGlobal === true)) || !selectedCategory) {
+        if ((isSearching && searchScope === 'faculty') || forceGlobal === true) {
+            return categories
+                .filter(cat => cat.faculty === 'all' || cat.faculty === searchFacultyScope)
+                .flatMap(cat =>
+                (localCoursesData[cat.id] || [])
+                    .map(course => ({
+                        ...course,
+                        categoryId: cat.id,
+                        categoryName: language === 'ar' ? cat.name : cat.nameEn
+                    }))
+            );
+        }
+
+        if (!selectedCategory) {
             return availableCategories.flatMap(cat =>
                 (localCoursesData[cat.id] || [])
-                    .filter(course => !course.specialization || course.specialization === selectedSpecialization)
+                    .filter(course => (!course.specialization || course.specialization === selectedSpecialization) && isAvailableForSpecialization(course))
                     .map(course => ({
                         ...course,
                         categoryId: cat.id,
@@ -150,7 +284,7 @@ const StudyMaterials = () => {
         }
 
         return (localCoursesData[selectedCategory] || [])
-            .filter(course => !course.specialization || course.specialization === selectedSpecialization)
+            .filter(course => (!course.specialization || course.specialization === selectedSpecialization) && isAvailableForSpecialization(course))
             .map(course => ({
                 ...course,
                 categoryId: selectedCategory
@@ -182,36 +316,20 @@ const StudyMaterials = () => {
         return number ? `${label} ${number[0]}` : label;
     };
 
-    const handleSuggestionClick = (course) => {
-        setSearchQuery(language === 'ar' ? course.name : (course.nameEn || course.name));
-        setShowSuggestions(false);
-
-        const category = categories.find(c => c.id === course.categoryId);
-        if (!category) return;
-
-        if (category.faculty !== 'all' && category.faculty !== selectedFaculty) {
-            setSelectedFaculty(category.faculty);
-            if (category.specialization) {
-                setSelectedSpecialization(category.specialization);
-            }
-        } else if (category.specialization && category.specialization !== selectedSpecialization) {
-            setSelectedSpecialization(category.specialization);
-        }
-
-        setSelectedCategory(course.categoryId);
-
-        setTimeout(() => {
-            const courseId = `course-${course.categoryId}-${course.id}`;
-            const element = document.getElementById(courseId);
-            if (element) {
-                element.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                setExpandedCourse(courseId);
-            }
-        }, 300);
-    };
-
     return (
         <div className="study-materials-page">
+            {cloudDataUnavailable && (
+                <div className="materials-data-warning" role="status" aria-live="polite">
+                    <p>
+                        {language === 'ar'
+                            ? 'تعذر الاتصال بالخادم؛ نعرض المواد المحفوظة وقد لا تكون محدثة.'
+                            : 'Could not reach the server. Showing saved materials, which may be out of date.'}
+                    </p>
+                    <button type="button" onClick={() => setCloudRetry((attempt) => attempt + 1)}>
+                        {language === 'ar' ? 'إعادة المحاولة' : 'Retry'}
+                    </button>
+                </div>
+            )}
             <section
                 className="materials-hero"
                 style={{ backgroundImage: `url(${import.meta.env.BASE_URL}${faculty.bg.replace(/^\//, '')})` }}
@@ -239,11 +357,13 @@ const StudyMaterials = () => {
                     </div>
                     <div className="spec-options-grid">
                         {faculty.specializations.map(spec => (
-                            <motion.div
+                            <motion.button
                                 key={spec.id}
-                                whileHover={{ scale: 1.05, y: -5 }}
-                                whileTap={{ scale: 0.95 }}
+                                type="button"
+                                whileHover={{ y: -3 }}
+                                whileTap={{ scale: 0.98 }}
                                 className={`spec-card ${selectedSpecialization === spec.id ? 'active' : ''}`}
+                                aria-pressed={selectedSpecialization === spec.id}
                                 onClick={() => {
                                     setSelectedSpecialization(spec.id);
                                     setSelectedCategory('mandatoryUniversity');
@@ -251,8 +371,14 @@ const StudyMaterials = () => {
                                 }}
                             >
                                 <div className="spec-card-icon">{specIcons[spec.id] || '📚'}</div>
-                                <span className="spec-card-name">{language === 'ar' ? spec.name : spec.nameEn}</span>
-                            </motion.div>
+                                <span className="spec-card-content">
+                                    <span className="spec-card-name">{language === 'ar' ? spec.name : spec.nameEn}</span>
+                                    {selectedSpecialization === spec.id && (
+                                        <span className="spec-card-selected">{language === 'ar' ? 'التخصص المحدد' : 'Selected'}</span>
+                                    )}
+                                </span>
+                                {selectedSpecialization === spec.id && <span className="spec-card-check" aria-hidden="true">✓</span>}
+                            </motion.button>
                         ))}
                     </div>
                 </div>
@@ -265,47 +391,66 @@ const StudyMaterials = () => {
                         type="text"
                         placeholder={t('materials.search.placeholder')}
                         value={searchQuery}
-                        onChange={(e) => { setSearchQuery(e.target.value); setShowSuggestions(true); }}
-                        onFocus={() => setShowSuggestions(true)}
+                        onChange={(e) => setSearchQuery(e.target.value)}
                         className="search-input"
                     />
                     <span className="search-icon">🔍</span>
                 </div>
 
-                {showSuggestions && searchQuery.trim().length > 0 && (
-                    <div className="search-suggestions glass-card fade-in">
-                        {filteredCourses.slice(0, 8).map(course => (
-                            <div key={`${course.categoryId}-${course.id}`} className="suggestion-item" onClick={() => handleSuggestionClick(course)}>
-                                <span className="suggestion-icon">{course.icon}</span>
-                                <div className="suggestion-info">
-                                    <span className="suggestion-name">{language === 'ar' ? course.name : (course.nameEn || course.name)}</span>
-                                    <span className="suggestion-category">{course.categoryName}</span>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                )}
-
                 <div className="search-scope-selector">
                     <button
+                        type="button"
                         className={`scope-btn ${searchScope === 'category' ? 'active' : ''}`}
+                        aria-pressed={searchScope === 'category'}
                         onClick={() => setSearchScope('category')}
                     >
                         {t('materials.search_scope.category')}
                     </button>
                     <button
+                        type="button"
                         className={`scope-btn ${searchScope === 'faculty' ? 'active' : ''}`}
+                        aria-pressed={searchScope === 'faculty'}
                         onClick={() => setSearchScope('faculty')}
                     >
                         {t('materials.search_scope.faculty')}
                     </button>
                     <button
+                        type="button"
                         className={`scope-btn ${searchScope === 'all' ? 'active' : ''}`}
+                        aria-pressed={searchScope === 'all'}
                         onClick={() => setSearchScope('all')}
                     >
                         {t('materials.search_scope.all')}
                     </button>
                 </div>
+                {searchScope === 'category' && (
+                    <p className="search-scope-hint">
+                        <span>{t('materials.search_scope.category_hint')}</span>
+                        <strong>{activeCategoryName || t('materials.search_scope.no_category')}</strong>
+                    </p>
+                )}
+                {searchScope === 'faculty' && (
+                    <div className="search-faculty-selector">
+                        <label className="search-faculty-label" htmlFor="search-faculty-scope">
+                            {t('materials.search_faculty.label')}
+                        </label>
+                        <select
+                            id="search-faculty-scope"
+                            className="search-faculty-select"
+                            value={searchFacultyScope}
+                            onChange={event => setSearchFacultyScope(event.target.value)}
+                        >
+                            {faculties.map(item => (
+                                <option key={item.id} value={item.id}>
+                                    {language === 'ar' ? item.name : item.nameEn}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+                )}
+                {searchScope === 'all' && (
+                    <p className="search-scope-hint">{t('materials.search_scope.all_hint')}</p>
+                )}
             </div>
 
             {/* Category Tabs */}
@@ -432,6 +577,21 @@ const StudyMaterials = () => {
                                             </div>
                                         );
                                     })()}
+                                    {expandedCourse === courseUniqueId && (
+                                        <button
+                                            type="button"
+                                            className="resource-link course-lessons-link"
+                                            onClick={(event) => {
+                                                event.stopPropagation();
+                                                navigate(`/lessons/${encodeURIComponent(course.categoryId)}/${encodeURIComponent(course.id)}`, {
+                                                    state: { course }
+                                                });
+                                            }}
+                                        >
+                                            <span className="link-icon">🎬</span>
+                                            <span>{language === 'ar' ? 'شروحات وفيديوهات المادة' : 'Lessons and videos'}</span>
+                                        </button>
+                                    )}
                                 </div>
                             );
                         })}
@@ -480,7 +640,7 @@ const StudyMaterials = () => {
 
                 {/* Link to Academic Plans */}
                 <div className="info-banner glass-card" style={{ marginTop: '2rem' }}>
-                    <h3>{language === 'ar' ? 'ملاحظ هام' : 'Important Note'}</h3>
+                    <h3>{language === 'ar' ? 'ملاحظة هامة' : 'Important Note'}</h3>
                     <p>
                         {language === 'ar'
                             ? 'إذا كنت تبحث عن الخطط الدراسية الشجرية المعتمدة (2025)، يمكنك العثور عليها في صفحة الخطط الدراسية.'

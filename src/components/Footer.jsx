@@ -7,10 +7,24 @@ import './Footer.css';
 const Footer = () => {
     const { t, language } = useLanguage();
     const isAr = language === 'ar';
+    const latestUpdateDate = new Intl.DateTimeFormat(isAr ? 'ar-JO' : 'en-US', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+    }).format(new Date());
 
     return (
         <footer id="contact" className="footer">
             <div className="footer-container">
+                <div className="footer-update-banner">
+                    <span className="update-icon" aria-hidden="true">↻</span>
+                    <span className="update-text">
+                        {isAr
+                            ? `آخر تحديث للموقع: ${latestUpdateDate}`
+                            : `Last updated: ${latestUpdateDate}`}
+                    </span>
+                </div>
+
                 <div className="footer-charity-banner">
                     <span className="charity-icon">🕊️</span>
                     <span className="charity-text">{t('footer.charity')}</span>

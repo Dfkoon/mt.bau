@@ -15,27 +15,9 @@ const TestimonialForm = () => {
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [submitStatus, setSubmitStatus] = useState(null);
 
-    const detectGender = (name) => {
-        if (!name) return 'male';
-        const femaleEndings = ['', 'ى', 'اء', 'ا'];
-        const commonFemaleNames = ['فرح', 'رهف', 'لجين', 'ميس', 'نور', 'شهد'];
-        const lastChar = name.trim().slice(-1);
-        const lastTwo = name.trim().slice(-2);
-
-        if (commonFemaleNames.includes(name.trim())) return 'female';
-        if (femaleEndings.includes(lastChar) || femaleEndings.includes(lastTwo)) return 'female';
-        return 'male';
-    };
-
     const handleChange = (e) => {
         const { name, value } = e.target;
-        let newFormData = { ...formData, [name]: value };
-
-        if (name === 'author') {
-            newFormData.gender = detectGender(value);
-        }
-
-        setFormData(newFormData);
+        setFormData({ ...formData, [name]: value });
     };
 
     const handleSubmit = async (e) => {
@@ -55,7 +37,7 @@ const TestimonialForm = () => {
                     '/assets/avatars/flork_crying.png'
                 ];
                 avatarPath = maleAvatars[Math.floor(Math.random() * maleAvatars.length)];
-            } else {
+            } else if (formData.gender === 'female') {
                 const femaleAvatars = [
                     '/assets/avatars/flork_heart.png', 
                     '/assets/avatars/flork_female_grad.png',
@@ -67,9 +49,11 @@ const TestimonialForm = () => {
             // Set a timeout for the submission
             const submissionPromise = submitTestimonial({
                 ...formData,
-                role: language === 'ar'
-                    ? `${formData.gender === 'male' ? 'طالب' : 'طالب'}`
-                    : `${formData.gender === 'male' ? 'Male' : 'Female'} Student`,
+                role: formData.gender === 'other'
+                    ? formData.major.trim()
+                    : language === 'ar'
+                        ? (formData.gender === 'male' ? 'طالب' : 'طالبة')
+                        : (formData.gender === 'male' ? 'Male Student' : 'Female Student'),
                 language: language,
                 avatar: avatarPath,
             });
@@ -152,21 +136,31 @@ const TestimonialForm = () => {
                         </div>
 
                         <div className="form-group">
-                            <label>{language === 'ar' ? 'تحديد' : 'Select'} *</label>
-                            <div className="gender-toggle">
+                            <label>{language === 'ar' ? 'الصفة' : 'I am'} *</label>
+                            <div className="gender-toggle" role="group" aria-label={language === 'ar' ? 'اختر صفتك' : 'Choose your role'}>
                                 <button
                                     type="button"
                                     className={formData.gender === 'male' ? 'active' : ''}
                                     onClick={() => setFormData({ ...formData, gender: 'male' })}
+                                    aria-pressed={formData.gender === 'male'}
                                 >
-                                    {language === 'ar' ? 'طالب' : 'Male'}
+                                    {language === 'ar' ? 'طالب' : 'Male Student'}
                                 </button>
                                 <button
                                     type="button"
                                     className={formData.gender === 'female' ? 'active' : ''}
                                     onClick={() => setFormData({ ...formData, gender: 'female' })}
+                                    aria-pressed={formData.gender === 'female'}
                                 >
-                                    {language === 'ar' ? 'طالب' : 'Female'}
+                                    {language === 'ar' ? 'طالبة' : 'Female Student'}
+                                </button>
+                                <button
+                                    type="button"
+                                    className={formData.gender === 'other' ? 'active' : ''}
+                                    onClick={() => setFormData({ ...formData, gender: 'other' })}
+                                    aria-pressed={formData.gender === 'other'}
+                                >
+                                    {language === 'ar' ? 'غير ذلك' : 'Other'}
                                 </button>
                             </div>
                         </div>
@@ -175,7 +169,9 @@ const TestimonialForm = () => {
                     <div className="form-row">
                         <div className="form-group full-width">
                             <label htmlFor="major">
-                                {language === 'ar' ? 'التخصص' : 'Major'} *
+                                {formData.gender === 'other'
+                                    ? (language === 'ar' ? 'المسمى أو الصفة' : 'Occupation or role')
+                                    : (language === 'ar' ? 'التخصص' : 'Major')} *
                             </label>
                             <input
                                 type="text"
@@ -184,7 +180,9 @@ const TestimonialForm = () => {
                                 value={formData.major}
                                 onChange={handleChange}
                                 required
-                                placeholder={language === 'ar' ? 'علوم الحاسوب' : 'Computer Science'}
+                                placeholder={formData.gender === 'other'
+                                    ? (language === 'ar' ? 'مثال: دكتور، مهندس، مبرمج' : 'e.g. Doctor, Engineer, Programmer')
+                                    : (language === 'ar' ? 'علوم الحاسوب' : 'Computer Science')}
                             />
                         </div>
                     </div>

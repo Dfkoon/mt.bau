@@ -4,7 +4,7 @@ import { useLanguage } from '../contexts/LanguageContext';
 import CountUp from '../components/CountUp';
 import { getTotalStudentVisits } from '../services/analyticsService';
 import { coursesData, categories } from '../data/coursesData';
-import { quizCategories } from '../data/quizData';
+import { quizCategories } from '../data/quizCatalog';
 import { db } from '../config/firebase';
 import { collection, onSnapshot } from 'firebase/firestore';
 import heroVideo from '../assets/video/video1.mp4';
@@ -17,6 +17,27 @@ const HeroSection = () => {
     const [heroVisitorsCount, setHeroVisitorsCount] = useState(0);
     const [heroMaterialsCount, setHeroMaterialsCount] = useState(0);
     const [heroQuizzesCount, setHeroQuizzesCount] = useState(0);
+    const [showHeroVideo, setShowHeroVideo] = useState(false);
+
+    useEffect(() => {
+        const connection = navigator.connection;
+        const shouldDeferVideo =
+            window.innerWidth < 768 ||
+            connection?.saveData ||
+            ['slow-2g', '2g'].includes(connection?.effectiveType);
+
+        if (shouldDeferVideo) return undefined;
+
+        const loadVideo = () => setShowHeroVideo(true);
+        const idleId = window.requestIdleCallback
+            ? window.requestIdleCallback(loadVideo, { timeout: 1500 })
+            : window.setTimeout(loadVideo, 1500);
+
+        return () => {
+            if (window.requestIdleCallback) window.cancelIdleCallback(idleId);
+            else window.clearTimeout(idleId);
+        };
+    }, []);
 
     useEffect(() => {
         const handleResize = () => {
@@ -105,14 +126,20 @@ const HeroSection = () => {
 
                 {/* ─── DIRECT BUNDLED ULTRA HD VIDEO ─── */}
                 <div className="hero-video-wrapper">
-                    <video
-                        autoPlay
-                        loop
-                        muted
-                        playsInline
-                        src={heroVideo}
-                        className="hero-bg-video"
-                    />
+                    {showHeroVideo && (
+                        <video
+                            autoPlay
+                            loop
+                            muted
+                            playsInline
+                            preload="metadata"
+                            src={heroVideo}
+                            className="hero-bg-video"
+                            onError={(event) => {
+                                event.currentTarget.style.display = 'none';
+                            }}
+                        />
+                    )}
                 </div>
 
                 {/* ─── BALLPIT OPTION (DISABLED FROM DISPLAY & KEPT IN PROJECT CODEBASE) ───

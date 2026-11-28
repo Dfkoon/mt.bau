@@ -1,6 +1,5 @@
 import { db } from '../config/firebase';
 import { collection, addDoc, serverTimestamp, query, where, getCountFromServer } from 'firebase/firestore';
-import { getUserProfile } from '../utils/exchangeLocalStorage';
 
 /**
  * Log a generic page view or user interaction to Firestore.
@@ -9,27 +8,9 @@ import { getUserProfile } from '../utils/exchangeLocalStorage';
  */
 export const logPageView = async (path, details = {}) => {
     try {
-        const profile = getUserProfile();
-        
         // Simple safety check: don't flood Firestore in case of infinite loops
         // Only log if path is valid
         if (!path) return;
-
-        // Skip logging if the user is authenticated admin to keep stats clean
-        let isAdmin = false;
-        try {
-            const saved = sessionStorage.getItem('exchange_staff');
-            if (saved) {
-                const user = JSON.parse(saved);
-                if (user?.role === 'admin') {
-                    isAdmin = true;
-                }
-            }
-        } catch (e) {
-            // Ignore sessionStorage errors
-        }
-
-        if (isAdmin) return;
 
         const visitKey = `koon_last_visit:${path}`;
         const lastVisit = Number(sessionStorage.getItem(visitKey) || 0);
@@ -41,8 +22,6 @@ export const logPageView = async (path, details = {}) => {
             timestamp: serverTimestamp(),
             userAgent: navigator.userAgent,
             language: localStorage.getItem('language') || 'ar',
-            studentName: profile?.name || 'Guest',
-            studentPhone: profile?.phone || '',
             type: details.type || 'visit',
             ...details
         };
@@ -55,9 +34,13 @@ export const logPageView = async (path, details = {}) => {
 
 export const getTotalStudentVisits = async () => {
     try {
-        const snapshot = await getCountFromServer(
+        const countPromise = getCountFromServer(
             query(collection(db, 'page_views'), where('type', '==', 'visit'))
         );
+        const timeoutPromise = new Promise((_, reject) => {
+            setTimeout(() => reject(new Error('Visitor count timeout')), 5000);
+        });
+        const snapshot = await Promise.race([countPromise, timeoutPromise]);
         return Number(snapshot.data().count || 0);
     } catch (error) {
         console.error('Error fetching visitor count:', error);

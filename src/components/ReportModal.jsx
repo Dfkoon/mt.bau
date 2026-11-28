@@ -2,10 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from '../config/firebase';
+import { useLanguage } from '../contexts/LanguageContext';
 
 const ReportModal = () => {
     const navigate = useNavigate();
     const location = useLocation();
+    const { language } = useLanguage();
+    const isAr = language === 'ar';
 
     const [loading, setLoading] = useState(true);
     const [reportDetails, setReportDetails] = useState(null);
@@ -131,30 +134,30 @@ const ReportModal = () => {
                                     donatedCount++;
                                     items.push({
                                         name: m.name,
-                                        classification: 'مادة مختبرع بها',
+                                        classification: isAr ? 'مادة متبرع بها' : 'Donated Material',
                                         actionDate: actionDate,
                                         deliveryDate: '—',
-                                        statusText: 'متاح',
+                                        statusText: isAr ? 'متاح' : 'Available',
                                         badgeClass: 'donated'
                                     });
                                 } else if (status === 'reserved') {
                                     reservedCount++;
                                     items.push({
                                         name: m.name,
-                                        classification: 'مادة مختبرع بها',
+                                        classification: isAr ? 'مادة متبرع بها' : 'Donated Material',
                                         actionDate: m.takerInfo?.bookedAt || donation.lastUpdated || actionDate,
                                         deliveryDate: '—',
-                                        statusText: 'بانتظار التسليم',
+                                        statusText: isAr ? 'بانتظار التسليم' : 'Pending Handover',
                                         badgeClass: 'reserved'
                                     });
                                 } else if (status === 'completed') {
                                     deliveredCount++;
                                     items.push({
                                         name: m.name,
-                                        classification: 'مادة مختبرع بها',
+                                        classification: isAr ? 'مادة متبرع بها' : 'Donated Material',
                                         actionDate: m.takerInfo?.bookedAt || actionDate,
                                         deliveryDate: m.takerInfo?.deliveredAt || donation.lastUpdated || actionDate,
-                                        statusText: 'تم التسليم',
+                                        statusText: isAr ? 'تم التسليم' : 'Delivered',
                                         badgeClass: 'delivered'
                                     });
                                 }
@@ -183,20 +186,20 @@ const ReportModal = () => {
                                     hasActiveBooking = true;
                                     items.push({
                                         name: m.name,
-                                        classification: 'مادة محجوز',
+                                        classification: isAr ? 'مادة محجوزة' : 'Reserved Material',
                                         actionDate: bookedDate,
                                         deliveryDate: '—',
-                                        statusText: 'بانتظار التسليم',
+                                        statusText: isAr ? 'بانتظار التسليم' : 'Pending Handover',
                                         badgeClass: 'reserved'
                                     });
                                 } else if (status === 'completed') {
                                     deliveredCount++;
                                     items.push({
                                         name: m.name,
-                                        classification: 'مادة مسلَّم',
+                                        classification: isAr ? 'مادة مسلَّمة' : 'Delivered Material',
                                         actionDate: bookedDate,
                                         deliveryDate: m.takerInfo.deliveredAt || donation.lastUpdated || donation.createdAt,
-                                        statusText: 'تم التسليم',
+                                        statusText: isAr ? 'تم التسليم' : 'Delivered',
                                         badgeClass: 'delivered'
                                     });
                                 }
@@ -205,11 +208,11 @@ const ReportModal = () => {
                     }
                 });
 
-                let statusText = 'لا يوجد حجز نشط';
+                let statusText = isAr ? 'لا يوجد حجز نشط' : 'No Active Booking';
                 if (hasActiveBooking) {
-                    statusText = 'لديه حجز نشط';
+                    statusText = isAr ? 'لديه حجز نشط' : 'Active Booking';
                 } else if (donatedCount > 0) {
-                    statusText = 'مختبرع نششط';
+                    statusText = isAr ? 'متبرع نشط' : 'Active Donor';
                 }
 
                 const reportNo = rawPhone || targetPhone;
@@ -233,7 +236,7 @@ const ReportModal = () => {
         };
 
         fetchReportData();
-    }, [location]);
+    }, [location, isAr]);
 
     const handlePrint = () => {
         window.print();
@@ -264,8 +267,8 @@ const ReportModal = () => {
         return (
             <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', background: '#F6F4EE', fontFamily: 'Tajawal, sans-serif' }}>
                 <div style={{ textAlign: 'center', color: '#1B2A3C' }}>
-                    <div style={{ fontSize: 24, fontWeight: 'bold', marginBottom: 12 }}>جاري تحميل الكشف...</div>
-                    <div style={{ fontSize: 16, opacity: 0.7 }}>يرجى الانتظار قليلاً</div>
+                    <div style={{ fontSize: 24, fontWeight: 'bold', marginBottom: 12 }}>{isAr ? 'جاري تحميل الكشف...' : 'Loading statement...'}</div>
+                    <div style={{ fontSize: 16, opacity: 0.7 }}>{isAr ? 'يرجى الانتظار قليلاً' : 'Please wait a moment'}</div>
                 </div>
             </div>
         );
@@ -275,8 +278,8 @@ const ReportModal = () => {
         return (
             <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', background: '#F6F4EE', fontFamily: 'Tajawal, sans-serif' }}>
                 <div style={{ textAlign: 'center', color: '#1B2A3C' }}>
-                    <div style={{ fontSize: 24, fontWeight: 'bold', marginBottom: 12 }}>عذراً، لم يتم العثور على بيانات الكشف</div>
-                    <button className="btn primary" onClick={handleClose} style={{ marginTop: 16 }}>العود</button>
+                    <div style={{ fontSize: 24, fontWeight: 'bold', marginBottom: 12 }}>{isAr ? 'عذراً، لم يتم العثور على بيانات الكشف' : 'Sorry, statement data not found'}</div>
+                    <button className="btn primary" onClick={handleClose} style={{ marginTop: 16 }}>{isAr ? 'العودة' : 'Back'}</button>
                 </div>
             </div>
         );
@@ -641,35 +644,35 @@ const ReportModal = () => {
             `}</style>
 
             <div className="sheet">
-                <div className="ribbon">إلكتروني</div>
+                <div className="ribbon">{isAr ? 'إلكتروني' : 'Electronic'}</div>
                 <div className="accent-bar"></div>
 
                 <header>
                     <div className="title-block">
-                        <h1>كشف حرك المواد</h1>
-                        <p>تقرير تفصيلي بالمواد المختبرع بها والمحجوز والمسلم لهذا الحاجز</p>
+                        <h1>{isAr ? 'كشف حركة المواد' : 'Material Activity Statement'}</h1>
+                        <p>{isAr ? 'تقرير تفصيلي بالمواد المتبرع بها والمحجوزة والمسلّمة لهذا الحاجز' : 'Detailed report of donated, reserved, and delivered materials'}</p>
                     </div>
                     <div className="meta">
-                        <div>رقم الكشف&nbsp; <span className="report-no">{reportDetails.reportNo}</span></div>
-                        <div>تاريخخ الإصدار: &nbsp;<b>{formatReportDateTime(new Date())}</b></div>
-                        <div>المنسق: &nbsp;<b>فريق مكاتك</b></div>
+                        <div>{isAr ? 'رقم الكشف' : 'Statement No.'}&nbsp; <span className="report-no">{reportDetails.reportNo}</span></div>
+                        <div>{isAr ? 'تاريخ الإصدار:' : 'Issue Date:'} &nbsp;<b>{formatReportDateTime(new Date())}</b></div>
+                        <div>{isAr ? 'المنسق:' : 'Coordinator:'} &nbsp;<b>{isAr ? 'فريق مكانك' : 'Makanak Team'}</b></div>
                     </div>
                 </header>
 
                 <div className="pilgrim">
                     <div className="pilgrim-field">
-                        <span>اسم الحاجز</span>
+                        <span>{isAr ? 'اسم الحاجز' : 'Student Name'}</span>
                         <b>{reportDetails.studentName}</b>
                     </div>
                     <div className="pilgrim-field">
-                        <span>رقم الهاتف</span>
+                        <span>{isAr ? 'رقم الهاتف' : 'Phone Number'}</span>
                         <b>
                             <a
                                 className="whatsapp-link"
                                 href={buildWhatsAppUrl(reportDetails)}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                title="فتح واتساب"
+                                title={isAr ? 'فتح واتساب' : 'Open WhatsApp'}
                             >
                                 <span className="wa-icon">💬</span>
                                 {reportDetails.phone}
@@ -677,11 +680,11 @@ const ReportModal = () => {
                         </b>
                     </div>
                     <div className="pilgrim-field">
-                        <span>تاريخخ التسجيل</span>
+                        <span>{isAr ? 'تاريخ التسجيل' : 'Registration Date'}</span>
                         <b>{reportDetails.registrationDate}</b>
                     </div>
                     <div className="pilgrim-field">
-                        <span>حال الحاجز</span>
+                        <span>{isAr ? 'حالة الحاجز' : 'Status'}</span>
                         <b style={{ color: reportDetails.reservedCount > 0 ? '#8A5E14' : '#1B2A3C' }}>{reportDetails.statusText}</b>
                     </div>
                 </div>
@@ -689,29 +692,29 @@ const ReportModal = () => {
                 <div className="stats">
                     <div className="stat-card donated">
                         <div className="num">{reportDetails.donatedCount}</div>
-                        <div className="lbl">مواد مختبرع بها متاح</div>
+                        <div className="lbl">{isAr ? 'مواد متبرع بها متاحة' : 'Available Donated Materials'}</div>
                     </div>
                     <div className="stat-card reserved">
                         <div className="num">{reportDetails.reservedCount}</div>
-                        <div className="lbl">مواد محجوز</div>
+                        <div className="lbl">{isAr ? 'مواد محجوزة' : 'Reserved Materials'}</div>
                     </div>
                     <div className="stat-card delivered">
                         <div className="num">{reportDetails.deliveredCount}</div>
-                        <div className="lbl">مواد مسلَّم</div>
+                        <div className="lbl">{isAr ? 'مواد مسلَّمة' : 'Delivered Materials'}</div>
                     </div>
                 </div>
 
-                <div className="section-title">تفاصيل المواد</div>
+                <div className="section-title">{isAr ? 'تفاصيل المواد' : 'Material Details'}</div>
 
                 <table>
                     <thead>
                         <tr>
-                            <th>م</th>
-                            <th>اسم المادة</th>
-                            <th>التصنيف</th>
-                            <th>تاريخخ الإجراء</th>
-                            <th>تاريخخ التسليم</th>
-                            <th>الحال</th>
+                            <th>{isAr ? 'م' : '#'}</th>
+                            <th>{isAr ? 'اسم المادة' : 'Material Name'}</th>
+                            <th>{isAr ? 'التصنيف' : 'Category'}</th>
+                            <th>{isAr ? 'تاريخ الإجراء' : 'Action Date'}</th>
+                            <th>{isAr ? 'تاريخ التسليم' : 'Delivery Date'}</th>
+                            <th>{isAr ? 'الحالة' : 'Status'}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -730,14 +733,14 @@ const ReportModal = () => {
                             ))
                         ) : (
                             <tr className="empty-row">
-                                <td colSpan="6">لا توجد مواد مسجل على هذا الرقم حتى الآن</td>
+                                <td colSpan="6">{isAr ? 'لا توجد مواد مسجلة على هذا الرقم حتى الآن' : 'No materials registered for this number yet'}</td>
                             </tr>
                         )}
 
                         {/* Extra informational row if there are no donated available or delivered materials */}
                         {reportDetails.items.length > 0 && reportDetails.donatedCount === 0 && reportDetails.deliveredCount === 0 && (
                             <tr className="empty-row">
-                                <td colSpan="6">لا توجد مواد مختبرع بها أو مسلَّم مسجّل على هذا الرقم حتى الآن</td>
+                                <td colSpan="6">{isAr ? 'لا توجد مواد متبرع بها أو مسلَّمة مسجّلة على هذا الرقم حتى الآن' : 'No donated or delivered materials registered for this number yet'}</td>
                             </tr>
                         )}
                     </tbody>
@@ -747,19 +750,20 @@ const ReportModal = () => {
 
                 <footer>
                     <div className="note">
-                        يرجى الاحتفاظ بهذا الكشف ومشاركته عند التواصل مع فريق التنسيق.
-                        هذا المستند صادر إلكترونيًا من نظام مكاتك، ولا يحتاج إلى تم أو توقيع لاعتماده.
+                        {isAr
+                            ? 'يرجى الاحتفاظ بهذا الكشف ومشاركته عند التواصل مع فريق التنسيق. هذا المستند صادر إلكترونيًا من نظام مكانك، ولا يحتاج إلى ختم أو توقيع لاعتماده.'
+                            : 'Please keep this statement and share it when contacting the coordination team. This document is issued electronically by the Makanak system and does not require a stamp or signature.'}
                     </div>
                     <div className="system">
-                        <div><b>نظام مكاتك</b></div>
-                        <div>تقرير آلي — لا يُعتد به كوثيق رسمي بديل عن السجل الأصلي</div>
+                        <div><b>{isAr ? 'نظام مكانك' : 'Makanak System'}</b></div>
+                        <div>{isAr ? 'تقرير آلي — لا يُعتد به كوثيقة رسمية بديلة عن السجل الأصلي' : 'Automated report — for reference alongside the official record'}</div>
                     </div>
                 </footer>
             </div>
 
             <div className="actions">
-                <button className="btn primary" onClick={handlePrint}>🖶 طباع / حفظ PDF</button>
-                <button className="btn" onClick={handleClose}>إغلاق</button>
+                <button className="btn primary" onClick={handlePrint}>🖶 {isAr ? 'طباعة / حفظ PDF' : 'Print / Save PDF'}</button>
+                <button className="btn" onClick={handleClose}>{isAr ? 'إغلاق' : 'Close'}</button>
             </div>
         </div>
     );

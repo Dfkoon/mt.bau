@@ -210,7 +210,7 @@ const FileUploader = ({ onClose }) => {
             }));
 
             setUploadProgress(10); // Start at 10% after prep
-            setStatusMessage(language === 'ar' ? `جاري رفـع ${files.length} ملفـات بسرع...` : `Uploading ${files.length} files fast...`);
+            setStatusMessage(language === 'ar' ? `جاري رفع ${files.length} ملفات بسرعة...` : `Uploading ${files.length} files fast...`);
 
             let completedCount = 0;
             const fileProgresses = new Array(finalizedFiles.length).fill(0);
@@ -285,7 +285,7 @@ const FileUploader = ({ onClose }) => {
                 <button className="close-upload-btn" onClick={handleCancel}>×</button>
 
                 <div className="uploader-header">
-                    <h2>{language === 'ar' ? 'مساهم جديد 📁' : 'New Contribution 📁'}</h2>
+                    <h2>{language === 'ar' ? 'مساهمة جديدة 📁' : 'New Contribution 📁'}</h2>
                     <p>{language === 'ar' ? 'ارفع حتى 10 صور أو ملفين PDF' : 'Upload up to 10 images or 2 PDFs'}</p>
                 </div>
 
@@ -303,7 +303,7 @@ const FileUploader = ({ onClose }) => {
                             </h3>
                             <p className="status-desc-large">
                                 {status === 'success'
-                                    ? (language === 'ar' ? 'شكراً لمساهمتك القيم! ✨' : 'Thank you for your valuable contribution! ✨')
+                                    ? (language === 'ar' ? 'شكراً لمساهمتك القيمة! ✨' : 'Thank you for your valuable contribution! ✨')
                                     : (errorDetails || (language === 'ar' ? 'حدث خطأ، يرجى المحاولة لاحقاً' : 'An error occurred, please try again later'))
                                 }
                             </p>
@@ -313,7 +313,7 @@ const FileUploader = ({ onClose }) => {
                                     setIsUploading(false);
                                     setErrorDetails('');
                                 }}>
-                                    {language === 'ar' ? 'إعاد المحاولة 🔄' : 'Try Again 🔄'}
+                                    {language === 'ar' ? 'إعادة المحاولة 🔄' : 'Try Again 🔄'}
                                 </button>
                             )}
                         </div>
@@ -351,7 +351,7 @@ const FileUploader = ({ onClose }) => {
                                 <label>{language === 'ar' ? 'اسمك (اختياري - سيظهر كمساهم)' : 'Your Name (Optional - will show as contributor)'}</label>
                                 <input
                                     type="text"
-                                    placeholder={language === 'ar' ? 'مثال: أحمد الد...' : 'e.g. Ahmed Khaled...'}
+                                    placeholder={language === 'ar' ? 'مثال: أحمد خالد...' : 'e.g. Ahmed Khaled...'}
                                     value={studentName}
                                     onChange={(e) => setStudentName(e.target.value)}
                                     disabled={isUploading}
@@ -402,7 +402,7 @@ const FileUploader = ({ onClose }) => {
                                             ))}
                                             {!isUploading && files.length < 10 && (
                                                 <label className="add-more-files">
-                                                    + {language === 'ar' ? 'إضاف المزيد' : 'Add More'}
+                                                    + {language === 'ar' ? 'إضافة المزيد' : 'Add More'}
                                                     <input type="file" onChange={handleFileChange} multiple hidden />
                                                 </label>
                                             )}

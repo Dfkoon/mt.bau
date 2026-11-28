@@ -3,6 +3,7 @@ const translations = {
         // Navbar
         'nav.home': 'الرئيسية',
         'nav.materials': 'المواد الدراسية',
+        'nav.lessons': 'شروحات المواد',
         'nav.plans': 'الخطط الإرشادية',
         'nav.grading': 'نظام العلامات',
         'nav.quiz': 'الاختبارات',
@@ -27,6 +28,7 @@ const translations = {
         'hub.showcase.title': 'بصمة مكانك المميزة',
         'hub.showcase.subtitle': 'اكتشف مجموعة من أفضل المواقع والأدوات التعليمية التي تم اختيارها بعناية لتسهيل حياتك الجامعية.',
         'nav.login': 'دخول',
+        'page.notFound': 'الصفحة غير موجودة',
 
         // Academic Calendar Page
         'calendar.hero.title': 'التقويم الأكاديمي',
@@ -77,9 +79,15 @@ const translations = {
         'materials.search.placeholder': 'ابحث عن مادة...',
         'materials.no_results.title': 'لم يتم العثور على نتائج',
         'materials.no_results.text': 'جرب البحث بكلمات مختلفة',
-        'materials.search_scope.category': 'البحث بالقسم الحالي',
-        'materials.search_scope.faculty': 'البحث في الكلية',
-        'materials.search_scope.all': 'البحث الشامل (بكل المواد)',
+        'materials.search_scope.category': 'البحث في القسم الحالي',
+        'materials.search_scope.category_hint': 'القسم المحدد:',
+        'materials.search_scope.no_category': 'لم تحدد قسماً بعد',
+        'materials.search_scope.faculty': 'البحث في كلية محددة',
+        'materials.search_scope.all': 'البحث في جميع الكليات',
+        'materials.search_scope.all_hint': 'سيشمل البحث المواد في جميع الكليات.',
+        'materials.search_faculty.label': 'اختر الكلية التي تريد البحث فيها:',
+        'materials.search_faculty.ai': 'الذكاء الاصطناعي',
+        'materials.search_faculty.it': 'تكنولوجيا المعلومات',
         'materials.no_sources': 'لا توجد مصادر متاحة حالياً',
         'materials.contribution.title': '💡 ساهم معنا',
         'materials.contribution.text': 'هل لديك ملخصات أو مصادر تعليمية؟ شاركها معنا لمساعدة زملائك الطلاب!',
@@ -102,6 +110,7 @@ const translations = {
         'resource.projects': 'مشاريع',
         'resource.charts': 'مخططات',
         'resource.cisco': 'سلايدات سيسكو',
+        'resource.link': 'رابط خارجي',
 
         // Hero
         'hero.title': 'مرحباً بك في',
@@ -170,6 +179,10 @@ const translations = {
         'projects.title': 'أعمالي ومجتمعاتنا',
         'projects.subtitle': 'اكتشف مشاريعي والمنصات التي أشارك من خلالها المعرفة',
         'projects.visit': 'زيارة الآن',
+        'telegram.notice.title': 'تنويه بخصوص قناة تلجرام',
+        'telegram.notice.message': 'نظرًا للأحداث الأخيرة وحظر تطبيق تلجرام في المملكة الأردنية الهاشمية، قد يتعذر الوصول إلى القناة. نعمل على التنسيق مع الدكاترة وأخذ الموافقات اللازمة لنشر الشروحات على قناة يوتيوب، وسنعلن عنها عند جاهزيتها. لا ننصح باستخدام VPN لتجاوز القيود، ويرجى الالتزام بالأنظمة والتشريعات المعمول بها.',
+        'telegram.notice.cancel': 'إلغاء',
+        'telegram.notice.continue': 'المتابعة إلى تلجرام',
         'project.1.title': 'قناة تلجرام', 'project.1.desc': 'تابع قناتي على تلجرام للحصول على شروحات بعض مواد كلية الذكاء الاصطناعي.',
         'project.2.title': 'موقعي الثاني', 'project.2.desc': 'استكشف موقعي الثاني للحصول على المزيد من المعلومات والنسخ الاحتياطية.',
         'project.3.title': 'كتاباتي', 'project.3.desc': 'استعرض مقالاتي وكتاباتي حول حب الذات والتطوير الشخصي.',
@@ -324,6 +337,7 @@ const translations = {
         'site.7.title': 'Hack The Box', 'site.7.desc': 'منصة تدريب متقدمة لاختبار الاختراق والأمن السيبراني.',
         'site.8.title': 'TryHackMe', 'site.8.desc': 'تعلم الأمن السيبراني عبر غرف وتحديات تفاعلية ممتعة.',
         'site.9.title': 'Apache NetBeans', 'site.9.desc': 'بيئة تطوير متكاملة (IDE) لبرمجة Java ولغات أخرى.',
+        'site.10.title': 'Learn Arduino 3D', 'site.10.desc': 'منصة تفاعلية ثلاثية الأبعاد ومحاكي لتعلم برمجة الأردوينو وتوصيل الدوائر الإلكترونية وتجربة الكود مباشرة.',
         
         // Promo/Spotlight Section
         'promo.horizon.badge': '🎓 الأفق للتصاميم',
@@ -351,6 +365,7 @@ const translations = {
         // Navbar
         'nav.home': 'Home',
         'nav.materials': 'Study Materials',
+        'nav.lessons': 'Course lessons',
         'nav.plans': 'Advisory Plans',
         'nav.grading': 'Grading System',
         'nav.quiz': 'Quizzes',
@@ -375,6 +390,7 @@ const translations = {
         'hub.showcase.title': "Makanak's Featured Hub",
         'hub.showcase.subtitle': 'Discover a collection of the best websites and educational tools carefully selected to ease your university life.',
         'nav.login': 'Login',
+        'page.notFound': 'Page not found',
 
         // Academic Calendar Page
         'calendar.hero.title': 'Academic Calendar',
@@ -425,9 +441,16 @@ const translations = {
         'materials.search.placeholder': 'Search for subjects...',
         'materials.no_results.title': 'No results found',
         'materials.no_results.text': 'Try searching with different keywords',
-        'materials.search_scope.category': 'Search in Section',
-        'materials.search_scope.faculty': 'Search in Faculty',
-        'materials.search_scope.all': 'Global Search (All Materials)',
+        'materials.search_scope.category': 'Search this section',
+        'materials.search_scope.category_hint': 'Selected section:',
+        'materials.search_scope.no_category': 'No section selected yet',
+        'materials.search_scope.faculty': 'Search in a faculty',
+        'materials.search_scope.all': 'Search all faculties',
+        'materials.search_scope.all_hint': 'Search will include materials from every faculty.',
+        'materials.search_faculty.label': 'Choose the faculty to search:',
+        'materials.search_faculty.ai': 'Artificial Intelligence',
+        'materials.search_faculty.it': 'Information Technology',
+        'materials.no_sources': 'No resources available currently',
         'materials.no_resources': 'No resources available currently',
         'materials.contribution.title': '💡 Contribute with us',
         'materials.contribution.text': 'Do you have summaries or resources? Share them to help your fellow students!',
@@ -435,6 +458,7 @@ const translations = {
         'materials.contribution.whatsapp': 'WhatsApp',
         // Resource Labels
         'resource.pdf': 'PDF File',
+        'resource.slides': 'Course Slides',
         'resource.book': 'Textbook',
         'resource.summary': 'Summary',
         'resource.questions': 'Past Papers',
@@ -442,7 +466,14 @@ const translations = {
         'resource.video': 'Video Tutorial',
         'resource.quiz': 'Quizzes',
         'resource.interactive_quiz': 'Interactive Quiz',
+        'resource.assignments': 'Course Assignments',
+        'resource.notes': 'Course Notes',
+        'resource.notebook': 'Student Notebook',
+        'resource.syllabus': 'Course Syllabus',
+        'resource.projects': 'Projects',
+        'resource.charts': 'Charts & Diagrams',
         'resource.cisco': 'Cisco Slides',
+        'resource.link': 'External Link',
 
         // Hero
         'hero.title': 'Welcome to',
@@ -511,6 +542,10 @@ const translations = {
         'projects.title': 'My Work & Communities',
         'projects.subtitle': 'Discover my projects and platforms where I share knowledge',
         'projects.visit': 'Visit Now',
+        'telegram.notice.title': 'Telegram channel notice',
+        'telegram.notice.message': 'Due to recent events and the Telegram ban in Jordan, the channel may be inaccessible. We are coordinating with instructors and seeking the required approvals to publish the explanations on a YouTube channel, which we will announce when ready. We do not recommend using a VPN to bypass restrictions; please comply with applicable laws and regulations.',
+        'telegram.notice.cancel': 'Cancel',
+        'telegram.notice.continue': 'Continue to Telegram',
         'project.1.title': 'Telegram Channel', 'project.1.desc': 'Follow my Telegram channel for explanations of some AI faculty subjects.',
         'project.2.title': 'My Second Site', 'project.2.desc': 'Explore my second site for more info and backups.',
         'project.3.title': 'My Writings', 'project.3.desc': 'Browse my articles and writings on self-love and personal development.',
@@ -664,6 +699,7 @@ const translations = {
         'site.7.title': 'Hack The Box', 'site.7.desc': 'Advanced training platform for penetration testing and cybersecurity.',
         'site.8.title': 'TryHackMe', 'site.8.desc': 'Learn cybersecurity through fun, interactive rooms and challenges.',
         'site.9.title': 'Apache NetBeans', 'site.9.desc': 'Integrated Development Environment (IDE) for Java and more.',
+        'site.10.title': 'Learn Arduino 3D', 'site.10.desc': 'Interactive 3D simulation platform to learn Arduino programming and build electronic circuits.',
         
         // Promo/Spotlight Section
         'promo.horizon.badge': '🎓 Horizon Designs',

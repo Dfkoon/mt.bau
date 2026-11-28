@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '../contexts/LanguageContext';
 import { nashmiData } from '../data/nashmiData';
 import { coursesData } from '../data/coursesData';
-import { quizData, quizCategories } from '../data/quizData';
+import { quizCategories, quizMetadata } from '../data/quizCatalog';
 import { academicCalendarData } from '../data/calendarData';
 import { chatWithNashmi } from '../services/aiService';
 import { db } from '../config/firebase';
@@ -17,6 +17,8 @@ const LemonChat = () => {
     const [messages, setMessages] = useState([
         {
             id: 1,
+            textAr: 'مرحباً بك! أنا "نشمي المطوّر"، رفيقك الذكي في مشروع "مكانك الجامعي" التطوعي 🇯🇴🤖. كيف يمكنني مساعدتك في رحلتك الأكاديمية اليوم؟',
+            textEn: 'Welcome! I am Nashmi Advanced, your smart companion in the "Makanak Al-Jami\'i" initiative 🇯🇴🤖. How can I assist you in your academic journey today?',
             text: isAr ? 'مرحباً بك! أنا "نشمي المطوّر"، رفيقك الذكي في مشروع "مكانك الجامعي" التطوعي 🇯🇴🤖. كيف يمكنني مساعدتك في رحلتك الأكاديمية اليوم؟' : 'Welcome! I am Nashmi Advanced, your smart companion in the "Makanak Al-Jami\'i" initiative 🇯🇴🤖. How can I assist you in your academic journey today?',
             sender: 'bot'
         }
@@ -120,7 +122,7 @@ const LemonChat = () => {
             const categoryScore = calculateScore(query, categoryTarget);
 
             (category.parts || []).forEach(part => {
-                const quiz = quizData[part.id];
+                const quiz = quizMetadata[part.id];
                 if (!quiz) return;
                 const partTarget = `${categoryTarget} ${part.titleAr || ''} ${part.title || ''}`;
                 const score = categoryScore + calculateScore(query, partTarget);
@@ -326,7 +328,7 @@ const LemonChat = () => {
 
             return (
                 <div className="chat-rich-content">
-                    <p>{msg.text}</p>
+                    <p>{(isAr ? (msg.textAr || msg.text) : (msg.textEn || msg.text)).split('**').map((part, i) => i % 2 === 1 ? <strong key={i}>{part}</strong> : part)}</p>
                     <div className="chat-course-card glass-card">
                         <div className="chat-card-header">
                             <span className="chat-card-icon">{course.icon || '📘'}</span>
@@ -436,7 +438,8 @@ const LemonChat = () => {
         }
 
         // 3. Standard Text Render (with link parsing)
-        return msg.text.split('\n').map((line, i) => (
+        const displayText = (isAr ? msg.textAr : msg.textEn) || msg.text || '';
+        return displayText.split('\n').map((line, i) => (
             <span key={i}>
                 {line.split('**').map((part, j) => {
                     if (j % 2 === 1) return <strong key={j}>{part}</strong>;
