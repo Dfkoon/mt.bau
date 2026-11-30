@@ -381,6 +381,25 @@
     line-height: 1.4;
 }
 
+.sgw-demo-fill {
+    width: 100%;
+    margin: -0.35rem 0 0.9rem;
+    padding: 0.65rem 0.8rem;
+    border: 1px solid rgba(251, 191, 36, 0.28);
+    border-radius: 10px;
+    background: rgba(251, 191, 36, 0.08);
+    color: #fcd34d;
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.sgw-demo-fill:hover {
+    background: rgba(251, 191, 36, 0.14);
+    border-color: rgba(251, 191, 36, 0.48);
+}
+
 .sgw-home-btn {
     background: transparent;
     border: 1px solid rgba(255, 255, 255, 0.12);

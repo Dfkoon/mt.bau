@@ -35,6 +35,39 @@ service cloud.firestore {
       allow write: if staff();
     }
 
+    match /hall_locations/{docId} {
+      allow read: if resource.data.status == 'approved';
+      allow create, update, delete: if admin();
+    }
+
+    match /hall_submissions/{docId} {
+      allow create: if staff()
+        && request.resource.data.status == 'pending'
+        && request.resource.data.submittedByUid == request.auth.uid
+        && validPublicText(request.resource.data, 'code', 80)
+        && validPublicText(request.resource.data, 'nameAr', 160)
+        && validPublicText(request.resource.data, 'college', 160)
+        && validPublicText(request.resource.data, 'buildingAr', 160)
+        && validPublicText(request.resource.data, 'floorAr', 80)
+        && validPublicText(request.resource.data, 'directionsAr', 2000)
+        && request.resource.data.type in ['lecture', 'lab', 'hall']
+        && optionalText(request.resource.data, 'nameEn', 160)
+        && optionalText(request.resource.data, 'department', 160)
+        && optionalText(request.resource.data, 'buildingEn', 160)
+        && optionalText(request.resource.data, 'floorEn', 80)
+        && optionalText(request.resource.data, 'directionsEn', 2000)
+        && optionalText(request.resource.data, 'mapUrl', 1000)
+        && optionalText(request.resource.data, 'notes', 1000);
+      allow read: if admin()
+        || (staff() && resource.data.submittedByUid == request.auth.uid);
+      allow update: if admin()
+        || (staff()
+          && resource.data.submittedByUid == request.auth.uid
+          && resource.data.status == 'pending'
+          && request.resource.data.status == 'pending');
+      allow delete: if admin();
+    }
+
     match /quiz_subjects/{docId} {
       allow read: if true;
       allow write: if staff();

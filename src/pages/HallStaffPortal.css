@@ -1,0 +1,687 @@
+.hall-staff-page {
+    min-height: 100vh;
+    background:
+        radial-gradient(circle at 90% 5%, rgba(245, 158, 11, 0.12), transparent 22rem),
+        #f4f7fb;
+    color: #09111e;
+    font-family: var(--site-font);
+}
+
+[data-theme="dark"] .hall-staff-page {
+    background:
+        radial-gradient(circle at 90% 5%, rgba(245, 158, 11, 0.09), transparent 22rem),
+        #050914;
+    color: #f8fafc;
+}
+
+.hall-staff-loading {
+    display: grid;
+    min-height: 100vh;
+    place-items: center;
+    background: #f4f7fb;
+    color: #64748b;
+}
+
+.hall-staff-header {
+    display: flex;
+    min-height: 76px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem max(1rem, calc((100% - 1180px) / 2));
+    border-bottom: 1px solid rgba(203, 213, 225, 0.7);
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(18px);
+}
+
+[data-theme="dark"] .hall-staff-header {
+    border-color: rgba(51, 65, 85, 0.55);
+    background: rgba(13, 20, 36, 0.92);
+}
+
+.hall-staff-brand,
+.hall-staff-account,
+.hall-staff-account > div {
+    display: flex;
+    align-items: center;
+}
+
+.hall-staff-brand {
+    gap: 0.65rem;
+    border: 0;
+    background: transparent;
+    color: #09111e;
+    text-align: right;
+    cursor: pointer;
+}
+
+[data-theme="dark"] .hall-staff-brand {
+    color: #f8fafc;
+}
+
+.hall-staff-brand > span {
+    display: grid;
+    width: 42px;
+    height: 42px;
+    place-items: center;
+    border: 1px solid rgba(225, 29, 72, 0.22);
+    border-radius: 13px;
+    background: linear-gradient(135deg, rgba(225, 29, 72, 0.12), rgba(245, 158, 11, 0.12));
+    color: #e11d48;
+    font-family: 'Cairo', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 900;
+}
+
+.hall-staff-brand div {
+    display: flex;
+    flex-direction: column;
+}
+
+.hall-staff-brand strong {
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.98rem;
+}
+
+.hall-staff-brand small {
+    color: #64748b;
+    font-size: 0.66rem;
+}
+
+.hall-staff-account {
+    gap: 0.75rem;
+}
+
+.hall-staff-account > div {
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.hall-staff-account strong {
+    font-size: 0.78rem;
+}
+
+.hall-staff-account span {
+    color: #64748b;
+    font-size: 0.66rem;
+}
+
+.hall-staff-account button {
+    padding: 0.55rem 0.8rem;
+    border: 1px solid rgba(203, 213, 225, 0.75);
+    border-radius: 10px;
+    background: #fff;
+    color: #334155;
+    font: inherit;
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+[data-theme="dark"] .hall-staff-account button {
+    border-color: rgba(51, 65, 85, 0.55);
+    background: #0d1424;
+    color: #cbd5e1;
+}
+
+.hall-staff-content {
+    width: min(calc(100% - 2rem), 1180px);
+    margin-inline: auto;
+    padding: 2rem 0 4rem;
+}
+
+.hall-staff-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-bottom: 1.25rem;
+    padding: 2rem;
+    overflow: hidden;
+    border-radius: 24px;
+    background:
+        linear-gradient(135deg, rgba(4, 8, 18, 0.96), rgba(15, 35, 66, 0.96)),
+        #09111e;
+    color: #fff;
+}
+
+.hall-staff-hero > div:first-child > span {
+    display: inline-block;
+    margin-bottom: 0.7rem;
+    color: #fbbf24;
+    font-size: 0.72rem;
+    font-weight: 800;
+}
+
+.hall-staff-hero h1 {
+    margin: 0 0 0.5rem;
+    color: #fff !important;
+    font-family: 'Cairo', sans-serif;
+    font-size: clamp(1.5rem, 4vw, 2.25rem);
+}
+
+.hall-staff-hero p {
+    max-width: 650px;
+    margin: 0;
+    color: #cbd5e1;
+    font-size: 0.82rem;
+    line-height: 1.8;
+}
+
+.hall-staff-counter,
+.hall-admin-stats div {
+    display: flex;
+    min-width: 120px;
+    flex-direction: column;
+    align-items: center;
+    padding: 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.hall-staff-counter strong,
+.hall-admin-stats strong {
+    color: #fbbf24;
+    font-size: 1.6rem;
+}
+
+.hall-staff-counter span,
+.hall-admin-stats span {
+    color: #94a3b8;
+    font-size: 0.68rem;
+}
+
+.hall-staff-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 280px;
+    align-items: start;
+    gap: 1rem;
+}
+
+.hall-staff-form,
+.hall-staff-history,
+.hall-admin-panel {
+    border: 1px solid rgba(203, 213, 225, 0.7);
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.88);
+    box-shadow: 0 18px 45px -20px rgba(9, 17, 30, 0.16);
+}
+
+[data-theme="dark"] .hall-staff-form,
+[data-theme="dark"] .hall-staff-history,
+[data-theme="dark"] .hall-admin-panel {
+    border-color: rgba(51, 65, 85, 0.55);
+    background: rgba(13, 20, 36, 0.92);
+}
+
+.hall-staff-form {
+    padding: 1.25rem;
+}
+
+.hall-staff-form h2,
+.hall-staff-history h2,
+.hall-admin-toolbar h2 {
+    margin: 0;
+    color: #09111e;
+    font-family: 'Cairo', sans-serif;
+    font-size: 1rem;
+}
+
+[data-theme="dark"] .hall-staff-form h2,
+[data-theme="dark"] .hall-staff-history h2,
+[data-theme="dark"] .hall-admin-toolbar h2 {
+    color: #f8fafc;
+}
+
+.hall-staff-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem;
+    margin-top: 1rem;
+}
+
+.hall-staff-grid label,
+.hall-admin-actions label {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.hall-staff-grid label > span,
+.hall-admin-actions label > span {
+    color: #334155;
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+
+[data-theme="dark"] .hall-staff-grid label > span,
+[data-theme="dark"] .hall-admin-actions label > span {
+    color: #cbd5e1;
+}
+
+.hall-staff-grid input,
+.hall-staff-grid select,
+.hall-staff-grid textarea,
+.hall-admin-actions textarea {
+    width: 100%;
+    border: 1px solid rgba(203, 213, 225, 0.85);
+    border-radius: 10px;
+    outline: none;
+    background: #fff;
+    color: #09111e;
+    font: inherit;
+    font-size: 0.78rem;
+}
+
+[data-theme="dark"] .hall-staff-grid input,
+[data-theme="dark"] .hall-staff-grid select,
+[data-theme="dark"] .hall-staff-grid textarea,
+[data-theme="dark"] .hall-admin-actions textarea {
+    border-color: rgba(51, 65, 85, 0.75);
+    background: #0d1424;
+    color: #f8fafc;
+}
+
+.hall-staff-grid input,
+.hall-staff-grid select {
+    height: 42px;
+    padding-inline: 0.75rem;
+}
+
+.hall-staff-grid textarea,
+.hall-admin-actions textarea {
+    resize: vertical;
+    padding: 0.65rem 0.75rem;
+}
+
+.hall-staff-grid input:focus,
+.hall-staff-grid select:focus,
+.hall-staff-grid textarea:focus,
+.hall-admin-actions textarea:focus {
+    border-color: #f59e0b;
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.12);
+}
+
+.hall-staff-full {
+    grid-column: 1 / -1;
+}
+
+.hall-staff-submit,
+.hall-admin-approve,
+.hall-admin-reject {
+    border: 0;
+    border-radius: 10px;
+    font: inherit;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.hall-staff-submit {
+    width: 100%;
+    margin-top: 1rem;
+    padding: 0.8rem 1rem;
+    background: #09111e;
+    color: #fff;
+}
+
+.hall-staff-submit:disabled {
+    cursor: wait;
+    opacity: 0.65;
+}
+
+.hall-staff-history {
+    padding: 1rem;
+}
+
+.hall-staff-empty,
+.hall-admin-empty {
+    margin-top: 0.8rem;
+    padding: 1.5rem 0.8rem;
+    border: 1px dashed rgba(203, 213, 225, 0.8);
+    border-radius: 12px;
+    color: #64748b;
+    font-size: 0.72rem;
+    text-align: center;
+}
+
+.hall-staff-record {
+    margin-top: 0.7rem;
+    padding: 0.75rem;
+    border: 1px solid rgba(203, 213, 225, 0.65);
+    border-radius: 12px;
+}
+
+[data-theme="dark"] .hall-staff-record {
+    border-color: rgba(51, 65, 85, 0.55);
+}
+
+.hall-staff-record > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.hall-staff-record p {
+    margin: 0.45rem 0 0;
+    color: #64748b;
+    font-size: 0.7rem;
+}
+
+.hall-staff-record small {
+    display: block;
+    margin-top: 0.4rem;
+    color: #b45309;
+    font-size: 0.65rem;
+}
+
+.hall-status {
+    padding: 0.22rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.62rem;
+    font-weight: 800;
+}
+
+.hall-status.pending {
+    background: rgba(245, 158, 11, 0.15);
+    color: #b45309;
+}
+
+.hall-status.approved {
+    background: rgba(16, 185, 129, 0.14);
+    color: #047857;
+}
+
+.hall-status.rejected {
+    background: rgba(225, 29, 72, 0.12);
+    color: #be123c;
+}
+
+.hall-admin-hero {
+    padding: 1.5rem 2rem;
+}
+
+.hall-admin-stats {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.hall-admin-stats div {
+    min-width: 82px;
+    padding: 0.7rem;
+}
+
+.hall-admin-panel {
+    overflow: hidden;
+}
+
+.hall-admin-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem;
+    border-bottom: 1px solid rgba(203, 213, 225, 0.7);
+}
+
+[data-theme="dark"] .hall-admin-toolbar {
+    border-color: rgba(51, 65, 85, 0.55);
+}
+
+.hall-admin-filters {
+    display: flex;
+    gap: 0.35rem;
+}
+
+.hall-admin-filters button {
+    padding: 0.45rem 0.65rem;
+    border: 1px solid rgba(203, 213, 225, 0.75);
+    border-radius: 9px;
+    background: #fff;
+    color: #64748b;
+    font: inherit;
+    font-size: 0.68rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+[data-theme="dark"] .hall-admin-filters button {
+    border-color: rgba(51, 65, 85, 0.55);
+    background: #0d1424;
+    color: #94a3b8;
+}
+
+.hall-admin-filters button.active {
+    border-color: #09111e;
+    background: #09111e;
+    color: #fff;
+}
+
+.hall-admin-list {
+    display: grid;
+    gap: 0.75rem;
+    padding: 1rem;
+}
+
+.hall-admin-card {
+    padding: 1rem;
+    border: 1px solid rgba(203, 213, 225, 0.75);
+    border-radius: 14px;
+}
+
+[data-theme="dark"] .hall-admin-card {
+    border-color: rgba(51, 65, 85, 0.55);
+}
+
+.hall-admin-card-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.hall-admin-card-heading > div {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.hall-admin-code {
+    padding: 0.35rem 0.65rem;
+    border: 1px solid rgba(203, 213, 225, 0.75);
+    border-radius: 8px;
+    background: #f8fafc;
+    font-weight: 900;
+}
+
+[data-theme="dark"] .hall-admin-code {
+    border-color: rgba(51, 65, 85, 0.55);
+    background: #131d33;
+}
+
+.hall-admin-card h3 {
+    margin: 0;
+    color: #09111e;
+    font-size: 0.95rem;
+}
+
+[data-theme="dark"] .hall-admin-card h3 {
+    color: #f8fafc;
+}
+
+.hall-admin-details {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.6rem;
+    margin: 1rem 0;
+}
+
+.hall-admin-details div {
+    padding: 0.65rem;
+    border-radius: 9px;
+    background: #f8fafc;
+}
+
+[data-theme="dark"] .hall-admin-details div {
+    background: #131d33;
+}
+
+.hall-admin-details dt {
+    color: #94a3b8;
+    font-size: 0.62rem;
+}
+
+.hall-admin-details dd {
+    margin: 0.15rem 0 0;
+    color: #334155;
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+
+[data-theme="dark"] .hall-admin-details dd {
+    color: #cbd5e1;
+}
+
+.hall-admin-directions {
+    padding: 0.75rem;
+    border-right: 3px solid #f59e0b;
+    border-radius: 8px;
+    background: #f8fafc;
+}
+
+[data-theme="dark"] .hall-admin-directions {
+    background: #131d33;
+}
+
+.hall-admin-directions strong {
+    font-size: 0.68rem;
+}
+
+.hall-admin-directions p {
+    margin: 0.25rem 0 0;
+    color: #64748b;
+    font-size: 0.72rem;
+    line-height: 1.7;
+}
+
+.hall-admin-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+}
+
+.hall-admin-actions > div {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.hall-admin-reject,
+.hall-admin-approve {
+    padding: 0.65rem 0.8rem;
+    font-size: 0.72rem;
+}
+
+.hall-admin-reject {
+    border: 1px solid rgba(225, 29, 72, 0.25);
+    background: rgba(225, 29, 72, 0.08);
+    color: #be123c;
+}
+
+.hall-admin-approve {
+    background: #09111e;
+    color: #fff;
+}
+
+@media (max-width: 860px) {
+    .hall-staff-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .hall-staff-history {
+        max-height: none;
+    }
+
+    .hall-admin-stats {
+        width: 100%;
+    }
+}
+
+@media (max-width: 640px) {
+    .hall-staff-header {
+        min-height: 68px;
+        padding-inline: 0.75rem;
+    }
+
+    .hall-staff-brand small,
+    .hall-staff-account > div {
+        display: none;
+    }
+
+    .hall-staff-account button {
+        padding-inline: 0.55rem;
+        font-size: 0.68rem;
+    }
+
+    .hall-staff-content {
+        width: min(calc(100% - 1.25rem), 1180px);
+        padding-top: 1.25rem;
+    }
+
+    .hall-staff-hero {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 1.25rem;
+        border-radius: 16px;
+    }
+
+    .hall-staff-counter {
+        width: 100%;
+    }
+
+    .hall-staff-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .hall-staff-full {
+        grid-column: auto;
+    }
+
+    .hall-admin-hero {
+        align-items: stretch;
+    }
+
+    .hall-admin-stats div {
+        min-width: 0;
+        flex: 1;
+    }
+
+    .hall-admin-toolbar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .hall-admin-filters {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .hall-admin-filters button {
+        flex: 0 0 auto;
+    }
+
+    .hall-admin-details {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .hall-admin-actions {
+        grid-template-columns: 1fr;
+    }
+
+    .hall-admin-actions > div {
+        justify-content: flex-end;
+    }
+}

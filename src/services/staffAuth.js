@@ -3,6 +3,21 @@ import { auth } from '../config/firebase';
 
 const STAFF_ROLES = new Set(['admin', 'coordinator']);
 
+const DEMO_COORDINATOR_STORAGE_KEY = 'makanak_demo_coordinator_v1';
+
+const getDemoCoordinator = () => {
+    if (!import.meta.env.DEV) return null;
+    try {
+        return JSON.parse(localStorage.getItem(DEMO_COORDINATOR_STORAGE_KEY) || 'null');
+    } catch {
+        return null;
+    }
+};
+
+export function isDemoStaffUser(user) {
+    return Boolean(import.meta.env.DEV && user?.uid?.startsWith('demo-coordinator-'));
+}
+
 export async function getStaffUser(user, forceRefresh = true) {
     if (!user) return null;
 
@@ -34,6 +49,14 @@ export async function signInStaff(email, password) {
 }
 
 export function watchStaffUser(callback) {
+    if (import.meta.env.DEV) {
+        const demoUser = getDemoCoordinator();
+        if (demoUser) {
+            callback(demoUser);
+            return () => {};
+        }
+    }
+
     let revision = 0;
     return onAuthStateChanged(auth, async (user) => {
         const currentRevision = ++revision;
@@ -61,5 +84,8 @@ export function watchStaffUser(callback) {
 }
 
 export function signOutStaff() {
+    if (import.meta.env.DEV) {
+        localStorage.removeItem(DEMO_COORDINATOR_STORAGE_KEY);
+    }
     return signOut(auth);
 }

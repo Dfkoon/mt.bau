@@ -40,6 +40,8 @@ const Offline = lazyWithTimeout(() => import('./pages/Offline'));
 
 const StudyMaterials = lazyWithTimeout(() => import('./pages/StudyMaterials'));
 const StudyLessons = React.lazy(() => import('./pages/StudyLessons'));
+const HallAdminPortal = lazyWithTimeout(() => import('./pages/HallAdminPortal'));
+const HallCoordinatorPortal = lazyWithTimeout(() => import('./pages/HallCoordinatorPortal'));
 const AcademicPlans = lazyWithTimeout(() => import('./pages/AcademicPlans'));
 const Quiz = lazyWithTimeout(() => import('./pages/Quiz'));
 const AcademicCalendar = lazyWithTimeout(() => import('./pages/AcademicCalendar'));
@@ -282,6 +284,8 @@ function App() {
 
             {/* 🔒 Isolated coordinator gateway - completely hidden from site, no navbar/footer/sidebar */}
             <Route path="/portal" element={<SecureGateway />} />
+            <Route path="/halls/admin" element={<HallAdminPortal />} />
+            <Route path="/halls/coordinator" element={<HallCoordinatorPortal />} />
 
             {/* 📡 Offline fallback page */}
             <Route path="/offline" element={<Offline />} />
